@@ -4,6 +4,7 @@
 <meta charset="UTF-8"/>
 <meta name="viewport" content="width=device-width,initial-scale=1.0"/>
 <title>CryptoVerse DEX</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/lightweight-charts/4.1.3/lightweight-charts.standalone.production.js"></script>
 <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet"/>
 <style>
 :root{--bg:#0d0d0d;--bg2:#141414;--bg3:#1c1c1c;--bg4:#222;--border:#252525;--orange:#ff6b00;--orange2:#ff8c00;--odim:rgba(255,107,0,0.1);--oglow:rgba(255,107,0,0.22);--text:#f0f0f0;--text2:#888;--text3:#444;--green:#00d68f;--red:#ff4d6a;--font:"Space Grotesk",sans-serif;--mono:"JetBrains Mono",monospace;}
@@ -36,6 +37,16 @@ body::before{content:"";position:fixed;inset:0;background-image:linear-gradient(
 .rcol{width:280px;flex-shrink:0;display:flex;flex-direction:column;gap:14px;}
 .card{background:var(--bg2);border:1px solid var(--border);border-radius:18px;padding:20px;position:relative;overflow:hidden;}
 .card::before{content:"";position:absolute;top:0;left:0;right:0;height:1px;background:linear-gradient(90deg,transparent,var(--orange),transparent);}
+.chart-head{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:12px;}
+.chart-info{}
+.cp-name{font-size:15px;font-weight:700;color:var(--text2);}
+.cp-price{font-size:28px;font-weight:800;font-family:var(--mono);}
+.cp-chg{font-size:12px;margin-top:2px;}
+.tf-row{display:flex;gap:4px;}
+.tf-b{padding:4px 10px;border-radius:6px;border:1px solid var(--border);background:transparent;color:var(--text2);font-size:11px;cursor:pointer;font-family:var(--mono);transition:.15s;}
+.tf-b:hover{color:var(--text);}
+.tf-b.active{background:var(--odim);color:var(--orange);border-color:rgba(255,107,0,.4);}
+#chartDiv{width:100%;height:220px;border-radius:10px;overflow:hidden;}
 .sw-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:16px;}
 .sw-title{font-size:16px;font-weight:800;}
 .sw-tools{display:flex;gap:6px;}
@@ -47,9 +58,9 @@ body::before{content:"";position:fixed;inset:0;background-image:linear-gradient(
 .ti-bal{color:var(--text3);font-family:var(--mono);cursor:pointer;}
 .ti-bal:hover{color:var(--orange);}
 .ti-main{display:flex;align-items:center;gap:10px;}
-.tok-sel{display:flex;align-items:center;gap:7px;background:var(--bg4);border:1px solid #333;border-radius:9px;padding:7px 10px;cursor:pointer;min-width:120px;}
+.tok-sel{display:flex;align-items:center;gap:7px;background:var(--bg4);border:1px solid #333;border-radius:9px;padding:8px 12px;cursor:pointer;min-width:130px;transition:.15s;}
 .tok-sel:hover{border-color:var(--orange);background:var(--odim);}
-.ticon{width:24px;height:24px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:800;}
+.ticon{width:24px;height:24px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:800;flex-shrink:0;}
 .tsym{font-size:13px;font-weight:700;}
 .tnet-label{font-size:8px;color:var(--text3);}
 .amt-inp{flex:1;background:transparent;border:none;outline:none;font-size:22px;font-weight:700;font-family:var(--mono);color:var(--text);text-align:right;width:0;}
@@ -58,17 +69,17 @@ body::before{content:"";position:fixed;inset:0;background-image:linear-gradient(
 .flip-btn{display:flex;justify-content:center;margin:3px 0;}
 .flip-b{width:40px;height:40px;border-radius:11px;background:var(--bg3);border:2px solid var(--border);display:flex;align-items:center;justify-content:center;cursor:pointer;font-size:18px;color:var(--orange);transition:.3s;}
 .flip-b:hover{border-color:var(--orange);transform:rotate(180deg);}
-.sw-info{background:var(--bg3);border-radius:10px;padding:12px;margin:12px 0;font-size:11px;display:flex;flex-direction:column;gap:7px;display:none;}
+.sw-info{background:var(--bg3);border-radius:10px;padding:12px;margin:12px 0;font-size:11px;flex-direction:column;gap:7px;display:none;}
 .si-r{display:flex;justify-content:space-between;}
 .si-l{color:var(--text2);}
 .si-v{font-family:var(--mono);}
 .si-v.og{color:var(--orange);}.si-v.gn{color:var(--green);}
 .pct-row{display:flex;gap:5px;margin-bottom:10px;}
-.pct-b{flex:1;padding:4px;border:1px solid var(--border);border-radius:6px;background:transparent;color:var(--text2);font-size:10px;cursor:pointer;}
+.pct-b{flex:1;padding:5px;border:1px solid var(--border);border-radius:6px;background:transparent;color:var(--text2);font-size:11px;cursor:pointer;transition:.15s;}
 .pct-b:hover{border-color:var(--orange);color:var(--orange);}
-.sw-btn{width:100%;padding:14px;border-radius:12px;background:linear-gradient(135deg,var(--orange),var(--orange2));border:none;color:#000;font-size:15px;font-weight:800;cursor:pointer;font-family:var(--font);box-shadow:0 4px 20px var(--oglow);}
+.sw-btn{width:100%;padding:14px;border-radius:12px;background:linear-gradient(135deg,var(--orange),var(--orange2));border:none;color:#000;font-size:15px;font-weight:800;cursor:pointer;font-family:var(--font);box-shadow:0 4px 20px var(--oglow);transition:.2s;}
 .sw-btn:hover:not(:disabled){transform:translateY(-2px);}
-.sw-btn:disabled{opacity:.4;cursor:not-allowed;}
+.sw-btn:disabled{opacity:.4;cursor:not-allowed;transform:none;}
 .rcard{background:var(--bg2);border:1px solid var(--border);border-radius:15px;overflow:hidden;}
 .rc-head{padding:12px 14px;font-size:11px;font-weight:700;color:var(--text2);text-transform:uppercase;letter-spacing:.7px;border-bottom:1px solid var(--border);}
 .pool-row{display:flex;align-items:center;gap:8px;padding:9px 14px;border-bottom:1px solid rgba(37,37,37,.6);font-size:11px;cursor:pointer;}
@@ -80,40 +91,46 @@ body::before{content:"";position:fixed;inset:0;background-image:linear-gradient(
 .pool-apy{color:var(--green);font-family:var(--mono);font-size:11px;}
 .pool-tvl{color:var(--text3);font-family:var(--mono);font-size:10px;}
 .add-liq{width:calc(100% - 28px);margin:10px 14px;padding:9px;border-radius:9px;background:var(--odim);border:1px solid rgba(255,107,0,.25);color:var(--orange);font-weight:700;font-size:12px;cursor:pointer;font-family:var(--font);}
+.add-liq:hover{background:linear-gradient(135deg,var(--orange),var(--orange2));color:#000;}
 .sr{display:flex;align-items:center;gap:6px;padding:8px 14px;border-bottom:1px solid rgba(37,37,37,.5);font-size:10px;font-family:var(--mono);}
 .sr-from{color:var(--text2);}.sr-arr{color:var(--orange);}.sr-to{color:var(--text);}.sr-t{margin-left:auto;color:var(--text3);}
-.modal-ov{position:fixed;inset:0;background:rgba(0,0,0,.75);backdrop-filter:blur(8px);z-index:500;display:none;align-items:center;justify-content:center;}
+.live-badge{display:inline-flex;align-items:center;gap:4px;font-size:9px;color:var(--green);margin-left:8px;}
+.live-dot{width:5px;height:5px;border-radius:50%;background:var(--green);animation:pulse 1.5s infinite;}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.3}}
+/* MODAL */
+.modal-ov{position:fixed;inset:0;background:rgba(0,0,0,.8);backdrop-filter:blur(8px);z-index:500;display:none;align-items:center;justify-content:center;}
 .modal-ov.open{display:flex;}
-.modal{background:var(--bg2);border:1px solid #333;border-radius:18px;width:400px;max-height:580px;display:flex;flex-direction:column;overflow:hidden;}
+.modal{background:var(--bg2);border:1px solid #333;border-radius:18px;width:min(420px,95vw);max-height:85vh;display:flex;flex-direction:column;overflow:hidden;}
 .modal-h{padding:18px;border-bottom:1px solid var(--border);display:flex;justify-content:space-between;align-items:center;}
 .modal-title{font-size:15px;font-weight:700;}
-.modal-x{width:30px;height:30px;border-radius:7px;background:var(--bg3);border:1px solid var(--border);cursor:pointer;display:flex;align-items:center;justify-content:center;color:var(--text2);}
+.modal-x{width:30px;height:30px;border-radius:7px;background:var(--bg3);border:1px solid var(--border);cursor:pointer;display:flex;align-items:center;justify-content:center;color:var(--text2);font-size:18px;}
 .modal-srch{padding:10px 18px;border-bottom:1px solid var(--border);}
-.modal-srch input{width:100%;padding:9px 12px;background:var(--bg3);border:1px solid var(--border);border-radius:9px;color:var(--text);font-size:12px;font-family:var(--font);outline:none;}
+.modal-srch input{width:100%;padding:10px 12px;background:var(--bg3);border:1px solid var(--border);border-radius:9px;color:var(--text);font-size:13px;font-family:var(--font);outline:none;}
 .modal-srch input:focus{border-color:var(--orange);}
 .modal-nets{display:flex;gap:4px;padding:8px 18px;border-bottom:1px solid var(--border);flex-wrap:wrap;}
-.mn-tab{padding:3px 9px;border-radius:6px;border:1px solid var(--border);background:transparent;color:var(--text2);font-size:10px;cursor:pointer;font-family:var(--font);}
+.mn-tab{padding:3px 9px;border-radius:6px;border:1px solid var(--border);background:transparent;color:var(--text2);font-size:10px;cursor:pointer;font-family:var(--font);transition:.12s;}
+.mn-tab:hover{border-color:var(--orange);color:var(--orange);}
 .mn-tab.active{background:var(--odim);color:var(--orange);border-color:rgba(255,107,0,.35);}
 .modal-list{overflow-y:auto;flex:1;}
 .modal-list::-webkit-scrollbar{width:4px;}
 .modal-list::-webkit-scrollbar-thumb{background:#333;border-radius:2px;}
-.mtok{display:flex;align-items:center;gap:11px;padding:10px 18px;cursor:pointer;}
+.mtok{display:flex;align-items:center;gap:11px;padding:11px 18px;cursor:pointer;transition:.12s;}
 .mtok:hover{background:var(--bg3);}
-.mtok .ticon{width:36px;height:36px;font-size:15px;}
+.mtok-icon{width:38px;height:38px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:16px;font-weight:800;flex-shrink:0;}
 .mtok-info{flex:1;}
-.mtok-sym{font-size:13px;font-weight:700;}
+.mtok-sym{font-size:14px;font-weight:700;}
 .mtok-name{font-size:10px;color:var(--text2);}
 .mtok-net{display:inline-block;font-size:8px;padding:1px 5px;border-radius:4px;margin-top:2px;font-weight:600;}
 .mtok-right{text-align:right;}
-.mtok-price{font-size:11px;font-family:var(--mono);}
+.mtok-price{font-size:12px;font-family:var(--mono);font-weight:600;}
 .mtok-chg{font-size:10px;font-family:var(--mono);}
 .toast{position:fixed;bottom:24px;right:24px;z-index:9999;padding:12px 18px;border-radius:11px;font-size:12px;font-weight:600;transform:translateY(70px);opacity:0;transition:.3s;pointer-events:none;border:1px solid;}
 .toast.show{transform:translateY(0);opacity:1;}
 .toast.ok{background:rgba(0,214,143,.12);border-color:var(--green);color:var(--green);}
 .toast.err{background:rgba(255,77,106,.12);border-color:var(--red);color:var(--red);}
 .toast.info{background:var(--odim);border-color:var(--orange);color:var(--orange);}
-canvas{display:block;}
-@media(max-width:700px){.rcol{display:none;}.nav{display:none;}}
+@media(max-width:900px){.rcol{display:none;}}
+@media(max-width:600px){.nav{display:none;}}
 </style>
 </head>
 <body>
@@ -140,33 +157,45 @@ canvas{display:block;}
 <div class="ticker"><div class="ticker-inner" id="tInner"></div></div>
 <div class="page">
 <div class="ccol">
+  <!-- CHART -->
   <div class="card">
-    <div style="display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:14px;">
-      <div>
-        <div style="font-size:17px;font-weight:800;" id="cpName">ETH / USDT</div>
-        <div style="font-size:28px;font-weight:800;font-family:var(--mono);" class="up" id="cpPrice">$3,521.80</div>
-        <div style="font-size:12px;" class="up" id="cpChg">▲ +1.87%</div>
+    <div class="chart-head">
+      <div class="chart-info">
+        <div class="cp-name" id="cpName">ETH / USDT <span class="live-badge"><div class="live-dot"></div>LIVE</span></div>
+        <div class="cp-price up" id="cpPrice">$0.00</div>
+        <div class="cp-chg up" id="cpChg">▲ +0.00%</div>
       </div>
-      <div style="display:flex;gap:3px;">
-        <button class="mn-tab active" onclick="setTF(this)">1H</button>
-        <button class="mn-tab" onclick="setTF(this)">4H</button>
-        <button class="mn-tab" onclick="setTF(this)">1D</button>
-        <button class="mn-tab" onclick="setTF(this)">1W</button>
+      <div class="tf-row">
+        <button class="tf-b active" onclick="setTF(this,'1m')">1M</button>
+        <button class="tf-b" onclick="setTF(this,'5m')">5M</button>
+        <button class="tf-b" onclick="setTF(this,'1h')">1H</button>
+        <button class="tf-b" onclick="setTF(this,'1d')">1D</button>
       </div>
     </div>
-    <canvas id="chart"></canvas>
+    <div id="chartDiv"></div>
   </div>
+  <!-- SWAP -->
   <div class="card">
-    <div class="sw-head"><span class="sw-title">⚡ Swap</span>
-      <div class="sw-tools"><div class="ibtn" onclick="doRefresh()">🔄</div></div>
+    <div class="sw-head">
+      <span class="sw-title">⚡ Swap</span>
+      <div class="sw-tools">
+        <div class="ibtn" onclick="doRefresh()" title="Refresh">🔄</div>
+        <div class="ibtn" onclick="flipToks()" title="Flip">⇅</div>
+      </div>
     </div>
-    <div class="tok-inp" id="fromBox">
-      <div class="ti-top"><span class="ti-lbl">From</span><span class="ti-bal" onclick="setMax()">Bal: <span id="fromBal">2.4512</span> <span id="fromBS">ETH</span> · MAX</span></div>
+    <div class="tok-inp">
+      <div class="ti-top">
+        <span class="ti-lbl">From</span>
+        <span class="ti-bal" onclick="setMax()">Bal: <span id="fromBal">0.0000</span> <span id="fromBS">ETH</span> · MAX</span>
+      </div>
       <div class="ti-main">
-        <div class="tok-sel" onclick="openModal('from')">
+        <div class="tok-sel" id="fromSel" onclick="openModal('from')">
           <div class="ticon" id="fIcon" style="background:#627EEA;color:#fff;">Ξ</div>
-          <div><div class="tsym" id="fSym">ETH</div><div class="tnet-label" id="fNet">Ethereum</div></div>
-          <span style="color:var(--text3);margin-left:auto;">▾</span>
+          <div>
+            <div class="tsym" id="fSym">ETH</div>
+            <div class="tnet-label" id="fNet">Ethereum</div>
+          </div>
+          <span style="color:var(--text3);margin-left:auto;font-size:12px;">▾</span>
         </div>
         <input class="amt-inp" id="fAmt" type="number" placeholder="0.0" oninput="calcSwap()"/>
       </div>
@@ -174,12 +203,18 @@ canvas{display:block;}
     </div>
     <div class="flip-btn"><div class="flip-b" onclick="flipToks()">⇅</div></div>
     <div class="tok-inp" style="margin-top:6px;">
-      <div class="ti-top"><span class="ti-lbl">To (est.)</span><span class="ti-bal">Bal: <span id="toBal">4820.00</span> <span id="toBS">USDT</span></span></div>
+      <div class="ti-top">
+        <span class="ti-lbl">To (estimated)</span>
+        <span class="ti-bal">Bal: <span id="toBal">0.0000</span> <span id="toBS">USDT</span></span>
+      </div>
       <div class="ti-main">
-        <div class="tok-sel" onclick="openModal('to')">
+        <div class="tok-sel" id="toSel" onclick="openModal('to')">
           <div class="ticon" id="tIcon" style="background:#26A17B;color:#fff;">T</div>
-          <div><div class="tsym" id="tSym">USDT</div><div class="tnet-label" id="tNet">Ethereum</div></div>
-          <span style="color:var(--text3);margin-left:auto;">▾</span>
+          <div>
+            <div class="tsym" id="tSym">USDT</div>
+            <div class="tnet-label" id="tNet">Ethereum</div>
+          </div>
+          <span style="color:var(--text3);margin-left:auto;font-size:12px;">▾</span>
         </div>
         <input class="amt-inp" id="tAmt" type="number" placeholder="0.0" readonly/>
       </div>
@@ -201,6 +236,7 @@ canvas{display:block;}
     <button class="sw-btn" id="swBtn" onclick="doSwap()">Connect Wallet to Swap</button>
   </div>
 </div>
+<!-- RIGHT -->
 <div class="rcol">
   <div class="rcard">
     <div class="rc-head">💧 Top Pools</div>
@@ -213,157 +249,355 @@ canvas{display:block;}
   </div>
 </div>
 </div>
-<div class="modal-ov" id="tokModal">
+<!-- TOKEN MODAL -->
+<div class="modal-ov" id="tokModal" onclick="modalBgClick(event)">
   <div class="modal">
-    <div class="modal-h"><span class="modal-title">Select Token</span><div class="modal-x" onclick="closeTokModal()">✕</div></div>
-    <div class="modal-srch"><input type="text" id="tokSrch" placeholder="Search token..." oninput="filterToks()"/></div>
+    <div class="modal-h">
+      <span class="modal-title">🔍 Select Token</span>
+      <div class="modal-x" onclick="closeTokModal()">✕</div>
+    </div>
+    <div class="modal-srch"><input type="text" id="tokSrch" placeholder="Search name or symbol..." oninput="filterToks()"/></div>
     <div class="modal-nets" id="modalNets"></div>
     <div class="modal-list" id="modalList"></div>
   </div>
 </div>
 <div class="toast" id="toastEl"></div>
 <script>
-const TOKENS=[
-{sym:"ETH",name:"Ethereum",net:"Ethereum",netCol:"#627EEA",icon:"Ξ",bg:"#627EEA",fg:"#fff",price:3521.80,chg:1.87,bal:2.4512},
-{sym:"WETH",name:"Wrapped Ether",net:"Ethereum",netCol:"#627EEA",icon:"Ξ",bg:"#4A6FA5",fg:"#fff",price:3521.80,chg:1.87,bal:0},
-{sym:"USDT",name:"Tether USD",net:"Ethereum",netCol:"#627EEA",icon:"T",bg:"#26A17B",fg:"#fff",price:1.0001,chg:0.01,bal:4820},
-{sym:"USDC",name:"USD Coin",net:"Ethereum",netCol:"#627EEA",icon:"C",bg:"#2775CA",fg:"#fff",price:1.0,chg:0.0,bal:1200},
-{sym:"DAI",name:"Dai",net:"Ethereum",netCol:"#627EEA",icon:"◈",bg:"#F5AC37",fg:"#000",price:1.0002,chg:0.01,bal:800},
-{sym:"WBTC",name:"Wrapped Bitcoin",net:"Ethereum",netCol:"#627EEA",icon:"₿",bg:"#F7931A",fg:"#fff",price:67234.5,chg:2.34,bal:0.0821},
-{sym:"UNI",name:"Uniswap",net:"Ethereum",netCol:"#627EEA",icon:"🦄",bg:"#FF007A",fg:"#fff",price:9.87,chg:1.22,bal:320},
-{sym:"LINK",name:"Chainlink",net:"Ethereum",netCol:"#627EEA",icon:"⬡",bg:"#375BD2",fg:"#fff",price:14.23,chg:2.88,bal:180},
-{sym:"AAVE",name:"Aave",net:"Ethereum",netCol:"#627EEA",icon:"Aa",bg:"#B6509E",fg:"#fff",price:98.40,chg:-0.88,bal:8.5},
-{sym:"PEPE",name:"Pepe",net:"Ethereum",netCol:"#627EEA",icon:"🐸",bg:"#4CAF50",fg:"#fff",price:0.0000142,chg:8.4,bal:50000000},
-{sym:"SHIB",name:"Shiba Inu",net:"Ethereum",netCol:"#627EEA",icon:"🐕",bg:"#FFA409",fg:"#fff",price:0.0000089,chg:5.7,bal:100000000},
-{sym:"BNB",name:"BNB",net:"BSC",netCol:"#F3BA2F",icon:"B",bg:"#F3BA2F",fg:"#000",price:612.40,chg:-0.54,bal:3.214},
-{sym:"CAKE",name:"PancakeSwap",net:"BSC",netCol:"#F3BA2F",icon:"🥞",bg:"#1FC7D4",fg:"#fff",price:2.84,chg:3.21,bal:120},
-{sym:"BUSD",name:"Binance USD",net:"BSC",netCol:"#F3BA2F",icon:"B",bg:"#F0B90B",fg:"#000",price:1.0,chg:0.0,bal:2000},
-{sym:"ARB",name:"Arbitrum",net:"Arbitrum",netCol:"#2D374B",icon:"A",bg:"#2D374B",fg:"#28A0F0",price:1.24,chg:2.1,bal:800},
-{sym:"GMX",name:"GMX",net:"Arbitrum",netCol:"#2D374B",icon:"G",bg:"#03D1CF",fg:"#000",price:28.40,chg:4.8,bal:12},
-{sym:"RDNT",name:"Radiant",net:"Arbitrum",netCol:"#2D374B",icon:"R",bg:"#00CFFD",fg:"#000",price:0.068,chg:5.1,bal:4000},
-{sym:"MATIC",name:"Polygon",net:"Polygon",netCol:"#8247E5",icon:"⬡",bg:"#8247E5",fg:"#fff",price:0.8934,chg:1.55,bal:2400},
-{sym:"QUICK",name:"QuickSwap",net:"Polygon",netCol:"#8247E5",icon:"Q",bg:"#448AFF",fg:"#fff",price:0.062,chg:2.3,bal:1000},
-{sym:"AVAX",name:"Avalanche",net:"Avalanche",netCol:"#E84142",icon:"A",bg:"#E84142",fg:"#fff",price:38.72,chg:3.21,bal:45},
-{sym:"JOE",name:"Trader Joe",net:"Avalanche",netCol:"#E84142",icon:"🍺",bg:"#5856D6",fg:"#fff",price:0.42,chg:4.1,bal:500},
-{sym:"OP",name:"Optimism",net:"Optimism",netCol:"#FF0420",icon:"O",bg:"#FF0420",fg:"#fff",price:2.84,chg:1.9,bal:200},
-{sym:"VELO",name:"Velodrome",net:"Optimism",netCol:"#FF0420",icon:"V",bg:"#2563EB",fg:"#fff",price:0.062,chg:2.8,bal:3000},
-{sym:"AERO",name:"Aerodrome",net:"Base",netCol:"#0052FF",icon:"✈",bg:"#0066CC",fg:"#fff",price:1.84,chg:8.2,bal:400},
-{sym:"BRETT",name:"Brett",net:"Base",netCol:"#0052FF",icon:"🧢",bg:"#3B82F6",fg:"#fff",price:0.094,chg:15.4,bal:2000},
-{sym:"DEGEN",name:"Degen",net:"Base",netCol:"#0052FF",icon:"🎩",bg:"#A855F7",fg:"#fff",price:0.0084,chg:7.8,bal:50000},
-{sym:"MON",name:"Monad",net:"Monad",netCol:"#836EF9",icon:"M",bg:"#836EF9",fg:"#fff",price:2.84,chg:18.4,bal:500},
-{sym:"KURU",name:"Kuru Finance",net:"Monad",netCol:"#836EF9",icon:"K",bg:"#9B8AFB",fg:"#fff",price:0.084,chg:35.2,bal:2000},
-{sym:"SHMON",name:"Shmon",net:"Monad",netCol:"#836EF9",icon:"👻",bg:"#7C3AED",fg:"#fff",price:0.0042,chg:48.2,bal:100000},
-{sym:"CHOG",name:"Chog",net:"Monad",netCol:"#836EF9",icon:"🐸",bg:"#10B981",fg:"#fff",price:0.0018,chg:62.4,bal:0},
-{sym:"ZK",name:"zkSync",net:"zkSync",netCol:"#1755F4",icon:"Z",bg:"#1755F4",fg:"#fff",price:0.148,chg:3.8,bal:2000},
-{sym:"SOL",name:"Solana",net:"Solana",netCol:"#9945FF",icon:"◎",bg:"#9945FF",fg:"#fff",price:185.30,chg:4.12,bal:12.88},
-{sym:"RAY",name:"Raydium",net:"Solana",netCol:"#9945FF",icon:"R",bg:"#C851FF",fg:"#fff",price:4.82,chg:8.4,bal:80},
-{sym:"BONK",name:"Bonk",net:"Solana",netCol:"#9945FF",icon:"🐕",bg:"#FF9900",fg:"#000",price:0.0000248,chg:12.4,bal:50000000},
-{sym:"WIF",name:"dogwifhat",net:"Solana",netCol:"#9945FF",icon:"🎩",bg:"#9945FF",fg:"#fff",price:2.84,chg:8.8,bal:200},
-{sym:"JUP",name:"Jupiter",net:"Solana",netCol:"#9945FF",icon:"J",bg:"#C2A633",fg:"#000",price:0.84,chg:3.4,bal:500},
-{sym:"TON",name:"Toncoin",net:"TON",netCol:"#0098EA",icon:"💎",bg:"#0098EA",fg:"#fff",price:5.84,chg:2.4,bal:100},
-{sym:"SUI",name:"Sui",net:"Sui",netCol:"#4DA2FF",icon:"S",bg:"#4DA2FF",fg:"#fff",price:1.84,chg:6.8,bal:300},
-{sym:"NEAR",name:"NEAR Protocol",net:"NEAR",netCol:"#00EC97",icon:"N",bg:"#00EC97",fg:"#000",price:4.82,chg:3.4,bal:100},
-{sym:"BLAST",name:"Blast",net:"Blast",netCol:"#FCFC03",icon:"💥",bg:"#FCFC03",fg:"#000",price:0.018,chg:4.8,bal:5000},
-{sym:"CVX",name:"CryptoVerse",net:"Multi",netCol:"#ff6b00",icon:"CV",bg:"#ff6b00",fg:"#000",price:4.28,chg:8.40,bal:10000},
+// ── REAL PRICES FROM COINGECKO ──
+const TOKENS = [
+  {sym:"ETH", name:"Ethereum",       net:"Ethereum", netCol:"#627EEA",icon:"Ξ", bg:"#627EEA",fg:"#fff",price:1593.13,chg:1.88,bal:2.4512},
+  {sym:"WETH",name:"Wrapped Ether",  net:"Ethereum", netCol:"#627EEA",icon:"Ξ", bg:"#4A6FA5",fg:"#fff",price:1593.13,chg:1.88,bal:0},
+  {sym:"USDT",name:"Tether USD",     net:"Ethereum", netCol:"#627EEA",icon:"T", bg:"#26A17B",fg:"#fff",price:0.999509,chg:-0.01,bal:4820},
+  {sym:"USDC",name:"USD Coin",       net:"Ethereum", netCol:"#627EEA",icon:"C", bg:"#2775CA",fg:"#fff",price:0.999666,chg:-0.01,bal:1200},
+  {sym:"WBTC",name:"Wrapped Bitcoin",net:"Ethereum", netCol:"#627EEA",icon:"₿", bg:"#F7931A",fg:"#fff",price:61619,chg:1.56,bal:0.0821},
+  {sym:"UNI", name:"Uniswap",        net:"Ethereum", netCol:"#627EEA",icon:"🦄",bg:"#FF007A",fg:"#fff",price:2.52,chg:4.51,bal:320},
+  {sym:"LINK",name:"Chainlink",      net:"Ethereum", netCol:"#627EEA",icon:"⬡", bg:"#375BD2",fg:"#fff",price:7.56,chg:3.92,bal:180},
+  {sym:"AAVE",name:"Aave",           net:"Ethereum", netCol:"#627EEA",icon:"Aa",bg:"#B6509E",fg:"#fff",price:62.08,chg:3.41,bal:8.5},
+  {sym:"PEPE",name:"Pepe",           net:"Ethereum", netCol:"#627EEA",icon:"🐸",bg:"#4CAF50",fg:"#fff",price:2.73e-06,chg:2.49,bal:50000000},
+  {sym:"SHIB",name:"Shiba Inu",      net:"Ethereum", netCol:"#627EEA",icon:"🐕",bg:"#FFA409",fg:"#fff",price:4.65e-06,chg:3.07,bal:100000000},
+  {sym:"BNB", name:"BNB",            net:"BSC",      netCol:"#F3BA2F",icon:"B", bg:"#F3BA2F",fg:"#000",price:580.33,chg:1.3,bal:3.214},
+  {sym:"CAKE",name:"PancakeSwap",    net:"BSC",      netCol:"#F3BA2F",icon:"🥞",bg:"#1FC7D4",fg:"#fff",price:2.84,chg:3.21,bal:120},
+  {sym:"BUSD",name:"Binance USD",    net:"BSC",      netCol:"#F3BA2F",icon:"B", bg:"#F0B90B",fg:"#000",price:1.0,chg:0.0,bal:2000},
+  {sym:"ARB", name:"Arbitrum",       net:"Arbitrum", netCol:"#28A0F0",icon:"A", bg:"#2D374B",fg:"#28A0F0",price:0.081825,chg:3.64,bal:800},
+  {sym:"GMX", name:"GMX",            net:"Arbitrum", netCol:"#28A0F0",icon:"G", bg:"#03D1CF",fg:"#000",price:28.40,chg:4.8,bal:12},
+  {sym:"RDNT",name:"Radiant",        net:"Arbitrum", netCol:"#28A0F0",icon:"R", bg:"#00CFFD",fg:"#000",price:0.068,chg:5.1,bal:4000},
+  {sym:"MATIC",name:"Polygon",       net:"Polygon",  netCol:"#8247E5",icon:"⬡", bg:"#8247E5",fg:"#fff",price:0,chg:0,bal:2400},
+  {sym:"QUICK",name:"QuickSwap",     net:"Polygon",  netCol:"#8247E5",icon:"Q", bg:"#448AFF",fg:"#fff",price:0.062,chg:2.3,bal:1000},
+  {sym:"AVAX",name:"Avalanche",      net:"Avalanche",netCol:"#E84142",icon:"A", bg:"#E84142",fg:"#fff",price:6.75,chg:3.26,bal:45},
+  {sym:"JOE", name:"Trader Joe",     net:"Avalanche",netCol:"#E84142",icon:"🍺",bg:"#5856D6",fg:"#fff",price:0.42,chg:4.1,bal:500},
+  {sym:"OP",  name:"Optimism",       net:"Optimism", netCol:"#FF0420",icon:"O", bg:"#FF0420",fg:"#fff",price:0.094641,chg:-1.02,bal:200},
+  {sym:"VELO",name:"Velodrome",      net:"Optimism", netCol:"#FF0420",icon:"V", bg:"#2563EB",fg:"#fff",price:0.062,chg:2.8,bal:3000},
+  {sym:"AERO",name:"Aerodrome",      net:"Base",     netCol:"#0052FF",icon:"✈", bg:"#0066CC",fg:"#fff",price:1.84,chg:8.2,bal:400},
+  {sym:"BRETT",name:"Brett",         net:"Base",     netCol:"#0052FF",icon:"🧢",bg:"#3B82F6",fg:"#fff",price:0.094,chg:15.4,bal:2000},
+  {sym:"DEGEN",name:"Degen",         net:"Base",     netCol:"#0052FF",icon:"🎩",bg:"#A855F7",fg:"#fff",price:0.0084,chg:7.8,bal:50000},
+  {sym:"MON", name:"Monad",          net:"Monad",    netCol:"#836EF9",icon:"M", bg:"#836EF9",fg:"#fff",price:2.84,chg:18.4,bal:500},
+  {sym:"KURU",name:"Kuru Finance",   net:"Monad",    netCol:"#836EF9",icon:"K", bg:"#9B8AFB",fg:"#fff",price:0.084,chg:35.2,bal:2000},
+  {sym:"SHMON",name:"Shmon",         net:"Monad",    netCol:"#836EF9",icon:"👻",bg:"#7C3AED",fg:"#fff",price:0.0042,chg:48.2,bal:100000},
+  {sym:"CHOG",name:"Chog",           net:"Monad",    netCol:"#836EF9",icon:"🐸",bg:"#10B981",fg:"#fff",price:0.0018,chg:62.4,bal:0},
+  {sym:"ZK",  name:"zkSync",         net:"zkSync",   netCol:"#1755F4",icon:"Z", bg:"#1755F4",fg:"#fff",price:0.148,chg:3.8,bal:2000},
+  {sym:"SOL", name:"Solana",         net:"Solana",   netCol:"#9945FF",icon:"◎", bg:"#9945FF",fg:"#fff",price:63.66,chg:1.29,bal:12.88},
+  {sym:"RAY", name:"Raydium",        net:"Solana",   netCol:"#9945FF",icon:"R", bg:"#C851FF",fg:"#fff",price:4.82,chg:8.4,bal:80},
+  {sym:"BONK",name:"Bonk",           net:"Solana",   netCol:"#9945FF",icon:"🐕",bg:"#FF9900",fg:"#000",price:0.0000248,chg:12.4,bal:50000000},
+  {sym:"WIF", name:"dogwifhat",      net:"Solana",   netCol:"#9945FF",icon:"🎩",bg:"#9945FF",fg:"#fff",price:2.84,chg:8.8,bal:200},
+  {sym:"JUP", name:"Jupiter",        net:"Solana",   netCol:"#9945FF",icon:"J", bg:"#C2A633",fg:"#000",price:0.84,chg:3.4,bal:500},
+  {sym:"TON", name:"Toncoin",        net:"TON",      netCol:"#0098EA",icon:"💎",bg:"#0098EA",fg:"#fff",price:5.84,chg:2.4,bal:100},
+  {sym:"SUI", name:"Sui",            net:"Sui",      netCol:"#4DA2FF",icon:"S", bg:"#4DA2FF",fg:"#fff",price:0.751324,chg:7.89,bal:300},
+  {sym:"NEAR",name:"NEAR Protocol",  net:"NEAR",     netCol:"#00EC97",icon:"N", bg:"#00EC97",fg:"#000",price:1.84,chg:-5.59,bal:100},
+  {sym:"BLAST",name:"Blast",         net:"Blast",    netCol:"#FCFC03",icon:"💥",bg:"#FCFC03",fg:"#000",price:0.018,chg:4.8,bal:5000},
+  {sym:"CVX", name:"CryptoVerse",    net:"Multi",    netCol:"#ff6b00",icon:"CV",bg:"#ff6b00",fg:"#000",price:4.28,chg:8.40,bal:10000},
 ];
-const NETWORKS=[...new Set(TOKENS.map(t=>t.net))];
-let fTok=TOKENS[0],tTok=TOKENS[2],walletOn=false,slip=0.5,modalFor="from",swapHist=[],netIdx=0;
+
+const NETWORKS = [...new Set(TOKENS.map(t=>t.net))];
+let fTok=TOKENS[0], tTok=TOKENS[2], walletOn=false, slip=0.5, modalFor="from", swapHist=[], netIdx=0, chart=null, candleSeries=null;
 const NETS=["Ethereum","BSC","Arbitrum","Polygon","Avalanche","Optimism","Base","Monad","zkSync","Solana","TON","Sui","NEAR","Blast"];
-function init(){renderModalNets();renderTicker();renderPools();renderRecent();updateSwapUI();drawChart();setInterval(simPrices,950);}
-function simPrices(){TOKENS.forEach(t=>{if(t.price>0.5)t.price=Math.max(t.price*(1+(Math.random()-.498)*.003),0.0001);else t.price=Math.max(t.price*(1+(Math.random()-.498)*.005),0.000000001);t.chg+=(Math.random()-.5)*.07;});renderTicker();updateSwapUI();drawChart();calcSwap();}
-function renderTicker(){const shown=TOKENS.filter((_,i)=>i%2===0);const html=shown.map(t=>{const d=t.chg>=0;const p=t.price<0.001?t.price.toExponential(2):t.price<1?t.price.toFixed(4):t.price.toFixed(2);return`<div class="ti"><span style="font-weight:600;">${t.sym}</span><span class="${d?"up":"dn"}">$${p}</span><span class="${d?"up":"dn"}">${d?"+":""}${t.chg.toFixed(2)}%</span></div>`;}).join("");const el=document.getElementById("tInner");el.innerHTML=html+html;}
-function updateSwapUI(){document.getElementById("fIcon").style.background=fTok.bg;document.getElementById("fIcon").style.color=fTok.fg;document.getElementById("fIcon").textContent=fTok.icon;document.getElementById("fSym").textContent=fTok.sym;document.getElementById("fNet").textContent=fTok.net;document.getElementById("fromBal").textContent=fTok.bal.toFixed(4);document.getElementById("fromBS").textContent=fTok.sym;document.getElementById("tIcon").style.background=tTok.bg;document.getElementById("tIcon").style.color=tTok.fg;document.getElementById("tIcon").textContent=tTok.icon;document.getElementById("tSym").textContent=tTok.sym;document.getElementById("tNet").textContent=tTok.net;document.getElementById("toBal").textContent=tTok.bal.toFixed(4);document.getElementById("toBS").textContent=tTok.sym;document.getElementById("cpName").textContent=fTok.sym+" / "+tTok.sym;const d=fTok.chg>=0;document.getElementById("cpPrice").textContent="$"+fTok.price.toFixed(2);document.getElementById("cpPrice").className=d?"up":"dn";document.getElementById("cpChg").textContent=(d?"▲ +":"▼ ")+fTok.chg.toFixed(2)+"% (24h)";document.getElementById("cpChg").className=d?"up":"dn";const btn=document.getElementById("swBtn");if(!walletOn){btn.textContent="Connect Wallet to Swap";btn.disabled=false;return;}const a=parseFloat(document.getElementById("fAmt").value)||0;if(a<=0){btn.textContent="Enter Amount";btn.disabled=true;}else if(a>fTok.bal){btn.textContent="Insufficient "+fTok.sym;btn.disabled=true;}else{btn.textContent="Swap "+fTok.sym+" → "+tTok.sym;btn.disabled=false;}}
-function calcSwap(){const a=parseFloat(document.getElementById("fAmt").value)||0;if(a<=0){document.getElementById("tAmt").value="";document.getElementById("fUSD").textContent="≈ $0.00";document.getElementById("tUSD").textContent="≈ $0.00";document.getElementById("swInfo").style.display="none";updateSwapUI();return;}const rate=fTok.price/tTok.price;const fee=a*.0025;const out=(a-fee)*rate;const imp=Math.min(a*fTok.price/80000000*100,15);const min=out*(1-slip/100);document.getElementById("tAmt").value=out.toFixed(tTok.price>10?4:2);document.getElementById("fUSD").textContent="≈ $"+(a*fTok.price).toLocaleString("en-US",{maximumFractionDigits:2});document.getElementById("tUSD").textContent="≈ $"+(out*tTok.price).toLocaleString("en-US",{maximumFractionDigits:2});document.getElementById("siRate").textContent="1 "+fTok.sym+" = "+rate.toFixed(4)+" "+tTok.sym;document.getElementById("siImp").textContent=(imp<0.01?"<0.01":imp.toFixed(2))+"%";document.getElementById("siFee").textContent=fee.toFixed(6)+" "+fTok.sym;document.getElementById("siMin").textContent=min.toFixed(4)+" "+tTok.sym;document.getElementById("siRoute").textContent=fTok.sym+" → "+tTok.sym;document.getElementById("swInfo").style.display="flex";updateSwapUI();}
+
+// ── CANDLESTICK CHART ──
+function initChart() {
+  const container = document.getElementById("chartDiv");
+  chart = LightweightCharts.createChart(container, {
+    width: container.clientWidth,
+    height: 220,
+    layout: {background:{color:"#141414"}, textColor:"#888"},
+    grid: {vertLines:{color:"#1c1c1c"}, horzLines:{color:"#1c1c1c"}},
+    crosshair: {mode: LightweightCharts.CrosshairMode.Normal},
+    rightPriceScale: {borderColor:"#252525"},
+    timeScale: {borderColor:"#252525", timeVisible:true},
+  });
+  candleSeries = chart.addCandlestickSeries({
+    upColor:"#00d68f", downColor:"#ff4d6a",
+    borderUpColor:"#00d68f", borderDownColor:"#ff4d6a",
+    wickUpColor:"#00d68f", wickDownColor:"#ff4d6a",
+  });
+  generateCandles();
+  new ResizeObserver(()=>{
+    chart.applyOptions({width:container.clientWidth});
+  }).observe(container);
+}
+
+function generateCandles() {
+  const now = Math.floor(Date.now()/1000);
+  const base = fTok.price;
+  let price = base * 0.92;
+  const candles = [];
+  for(let i=150; i>=0; i--) {
+    const t = now - i*60;
+    const o = price;
+    const change = (Math.random()-0.49)*base*0.006;
+    const c2 = Math.max(o+change, base*0.01);
+    const h = Math.max(o,c2) + Math.random()*base*0.003;
+    const l = Math.min(o,c2) - Math.random()*base*0.003;
+    const dec = base>100?2:base>1?4:8;
+    candles.push({
+      time:t,
+      open:+o.toFixed(dec),
+      high:+h.toFixed(dec),
+      low:+l.toFixed(dec),
+      close:+c2.toFixed(dec)
+    });
+    price = c2;
+  }
+  candleSeries.setData(candles);
+  chart.timeScale().fitContent();
+  // Live update last candle
+  setInterval(()=>{
+    const last = candles[candles.length-1];
+    const drift = (Math.random()-0.498)*fTok.price*0.002;
+    const newClose = Math.max(last.close+drift, fTok.price*0.1);
+    last.high = Math.max(last.high, newClose);
+    last.low = Math.min(last.low, newClose);
+    last.close = +newClose.toFixed(fTok.price>100?2:6);
+    candleSeries.update(last);
+    fTok.price = newClose;
+    updatePriceHeader();
+  }, 1500);
+  // New candle every minute
+  setInterval(()=>{
+    const last = candles[candles.length-1];
+    const newCandle = {time:Math.floor(Date.now()/1000), open:last.close, high:last.close, low:last.close, close:last.close};
+    candles.push(newCandle);
+    candleSeries.update(newCandle);
+  }, 60000);
+}
+
+function setTF(el,tf) {
+  document.querySelectorAll(".tf-b").forEach(b=>b.classList.remove("active"));
+  el.classList.add("active");
+  generateCandles();
+}
+
+function updatePriceHeader() {
+  const d = fTok.chg>=0;
+  const dec = fTok.price>100?2:fTok.price>1?4:8;
+  document.getElementById("cpName").innerHTML = fTok.sym+" / "+tTok.sym+' <span class="live-badge"><div class="live-dot"></div>LIVE</span>';
+  document.getElementById("cpPrice").textContent = "$"+fTok.price.toFixed(dec);
+  document.getElementById("cpPrice").className = "cp-price "+(d?"up":"dn");
+  document.getElementById("cpChg").textContent = (d?"▲ +":"▼ ")+fTok.chg.toFixed(2)+"% (24h)";
+  document.getElementById("cpChg").className = "cp-chg "+(d?"up":"dn");
+}
+
+// ── TICKER ──
+function renderTicker() {
+  const shown = TOKENS.filter((_,i)=>i%2===0);
+  const html = shown.map(t=>{
+    const d=t.chg>=0;
+    const dec = t.price>100?2:t.price>1?4:t.price>0.0001?6:8;
+    const p2 = t.price.toFixed(dec);
+    return `<div class="ti"><span style="font-weight:600;color:var(--text)">${t.sym}</span><span class="${d?"up":"dn"}"> $${p2}</span><span class="${d?"up":"dn"}"> ${d?"+":""}${t.chg.toFixed(2)}%</span></div>`;
+  }).join("");
+  const el=document.getElementById("tInner");
+  el.innerHTML=html+html;
+}
+
+// ── SWAP UI ──
+function updateSwapUI() {
+  document.getElementById("fIcon").style.background=fTok.bg;
+  document.getElementById("fIcon").style.color=fTok.fg;
+  document.getElementById("fIcon").textContent=fTok.icon;
+  document.getElementById("fSym").textContent=fTok.sym;
+  document.getElementById("fNet").textContent=fTok.net;
+  document.getElementById("fromBal").textContent=fTok.bal.toFixed(4);
+  document.getElementById("fromBS").textContent=fTok.sym;
+  document.getElementById("tIcon").style.background=tTok.bg;
+  document.getElementById("tIcon").style.color=tTok.fg;
+  document.getElementById("tIcon").textContent=tTok.icon;
+  document.getElementById("tSym").textContent=tTok.sym;
+  document.getElementById("tNet").textContent=tTok.net;
+  document.getElementById("toBal").textContent=tTok.bal.toFixed(4);
+  document.getElementById("toBS").textContent=tTok.sym;
+  updatePriceHeader();
+  const btn=document.getElementById("swBtn");
+  if(!walletOn){btn.textContent="Connect Wallet to Swap";btn.disabled=false;return;}
+  const a=parseFloat(document.getElementById("fAmt").value)||0;
+  if(a<=0){btn.textContent="Enter Amount";btn.disabled=true;}
+  else if(a>fTok.bal){btn.textContent="Insufficient "+fTok.sym;btn.disabled=true;}
+  else{btn.textContent="⚡ Swap "+fTok.sym+" → "+tTok.sym;btn.disabled=false;}
+}
+
+// ── CALC ──
+function calcSwap() {
+  const a=parseFloat(document.getElementById("fAmt").value)||0;
+  if(a<=0){
+    document.getElementById("tAmt").value="";
+    document.getElementById("fUSD").textContent="≈ $0.00";
+    document.getElementById("tUSD").textContent="≈ $0.00";
+    document.getElementById("swInfo").style.display="none";
+    updateSwapUI();return;
+  }
+  const rate=fTok.price/tTok.price;
+  const fee=a*.0025;
+  const out=(a-fee)*rate;
+  const imp=Math.min(a*fTok.price/80000000*100,15);
+  const min=out*(1-slip/100);
+  const dec=tTok.price>100?4:2;
+  document.getElementById("tAmt").value=out.toFixed(dec);
+  document.getElementById("fUSD").textContent="≈ $"+(a*fTok.price).toLocaleString("en-US",{maximumFractionDigits:2});
+  document.getElementById("tUSD").textContent="≈ $"+(out*tTok.price).toLocaleString("en-US",{maximumFractionDigits:2});
+  document.getElementById("siRate").textContent="1 "+fTok.sym+" = "+rate.toFixed(4)+" "+tTok.sym;
+  document.getElementById("siImp").textContent=(imp<0.01?"<0.01":imp.toFixed(2))+"%";
+  document.getElementById("siFee").textContent=fee.toFixed(6)+" "+fTok.sym;
+  document.getElementById("siMin").textContent=min.toFixed(dec)+" "+tTok.sym;
+  document.getElementById("siRoute").textContent=fTok.sym+" → "+tTok.sym;
+  document.getElementById("swInfo").style.display="flex";
+  updateSwapUI();
+}
+
 function setMax(){document.getElementById("fAmt").value=fTok.bal.toFixed(6);calcSwap();}
 function setPct(p){document.getElementById("fAmt").value=(fTok.bal*p/100).toFixed(6);calcSwap();}
-function flipToks(){[fTok,tTok]=[tTok,fTok];document.getElementById("fAmt").value="";document.getElementById("tAmt").value="";document.getElementById("swInfo").style.display="none";updateSwapUI();}
-function doSwap(){if(!walletOn){connectWallet();return;}const a=parseFloat(document.getElementById("fAmt").value)||0;if(a<=0){toast("Enter an amount","err");return;}if(a>fTok.bal){toast("Insufficient "+fTok.sym,"err");return;}const out=parseFloat(document.getElementById("tAmt").value)||0;fTok.bal-=a;tTok.bal+=out;swapHist.unshift({from:a.toFixed(4)+" "+fTok.sym,to:out.toFixed(4)+" "+tTok.sym,time:new Date().toLocaleTimeString()});if(swapHist.length>10)swapHist.pop();toast("✅ Swapped "+a.toFixed(4)+" "+fTok.sym+" → "+out.toFixed(4)+" "+tTok.sym,"ok");document.getElementById("fAmt").value="";document.getElementById("tAmt").value="";document.getElementById("swInfo").style.display="none";renderRecent();updateSwapUI();}
+function flipToks(){[fTok,tTok]=[tTok,fTok];document.getElementById("fAmt").value="";document.getElementById("tAmt").value="";document.getElementById("swInfo").style.display="none";updateSwapUI();generateCandles();}
+function doRefresh(){
+  fetchLivePrices();
+  calcSwap();
+  toast("🔄 Prices refreshed!","ok");
+}
+
+// ── SWAP ──
+function doSwap(){
+  if(!walletOn){connectWallet();return;}
+  const a=parseFloat(document.getElementById("fAmt").value)||0;
+  if(a<=0){toast("Enter an amount","err");return;}
+  if(a>fTok.bal){toast("Insufficient "+fTok.sym,"err");return;}
+  const out=parseFloat(document.getElementById("tAmt").value)||0;
+  fTok.bal-=a; tTok.bal+=out;
+  swapHist.unshift({from:a.toFixed(4)+" "+fTok.sym,to:out.toFixed(4)+" "+tTok.sym,time:new Date().toLocaleTimeString()});
+  if(swapHist.length>10)swapHist.pop();
+  toast("✅ Swapped "+a.toFixed(4)+" "+fTok.sym+" → "+out.toFixed(4)+" "+tTok.sym,"ok");
+  document.getElementById("fAmt").value="";
+  document.getElementById("tAmt").value="";
+  document.getElementById("swInfo").style.display="none";
+  renderRecent();updateSwapUI();
+}
+
+// ── WALLET ──
 function connectWallet(){walletOn=!walletOn;const b=document.getElementById("cbtn");if(walletOn){b.textContent="0x7f3...4a2e";b.classList.add("on");toast("🦊 Wallet Connected!","ok");}else{b.textContent="Connect Wallet";b.classList.remove("on");toast("Disconnected","info");}updateSwapUI();}
 function cycleNet(){netIdx=(netIdx+1)%NETS.length;document.getElementById("nname").textContent=NETS[netIdx];toast("Switched to "+NETS[netIdx],"info");}
-function openModal(side){modalFor=side;document.getElementById("tokModal").classList.add("open");document.getElementById("tokSrch").value="";filterToks();}
+
+// ── MODAL ──
+function openModal(side){
+  modalFor=side;
+  document.getElementById("tokModal").classList.add("open");
+  document.getElementById("tokSrch").value="";
+  modalNet="All";
+  document.querySelectorAll(".mn-tab").forEach(b=>b.classList.remove("active"));
+  document.querySelector(".mn-tab").classList.add("active");
+  filterToks();
+  setTimeout(()=>document.getElementById("tokSrch").focus(),100);
+}
 function closeTokModal(){document.getElementById("tokModal").classList.remove("open");}
-function renderModalNets(){const nets=["All",...NETWORKS];document.getElementById("modalNets").innerHTML=nets.map(n=>`<button class="mn-tab ${n==="All"?"active":""}" onclick="setModalNet('${n}',this)">${n}</button>`).join("");}
+function modalBgClick(e){if(e.target===document.getElementById("tokModal"))closeTokModal();}
+
+function renderModalNets(){
+  const nets=["All",...NETWORKS];
+  document.getElementById("modalNets").innerHTML=nets.map(n=>`<button class="mn-tab ${n==="All"?"active":""}" onclick="setModalNet('${n}',this)">${n}</button>`).join("");
+}
 let modalNet="All";
 function setModalNet(n,el){modalNet=n;document.querySelectorAll(".mn-tab").forEach(b=>b.classList.remove("active"));el.classList.add("active");filterToks();}
-function filterToks(){const q=document.getElementById("tokSrch").value.toLowerCase();let list=TOKENS.filter(t=>(modalNet==="All"||t.net===modalNet)&&(t.sym.toLowerCase().includes(q)||t.name.toLowerCase().includes(q)));document.getElementById("modalList").innerHTML=list.map(t=>{const d=t.chg>=0;const p=t.price<0.001?t.price.toExponential(2):t.price<1?t.price.toFixed(4):t.price.toFixed(2);return`<div class="mtok" onclick="selectTok('${t.sym}','${t.net}')"><div class="ticon" style="background:${t.bg};color:${t.fg};width:36px;height:36px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:800;">${t.icon}</div><div class="mtok-info"><div class="mtok-sym">${t.sym}</div><div class="mtok-name">${t.name}</div><span class="mtok-net" style="background:${t.netCol}22;color:${t.netCol};">${t.net}</span></div><div class="mtok-right"><div class="mtok-price">$${p}</div><div class="mtok-chg ${d?"up":"dn"}">${d?"+":""}${t.chg.toFixed(2)}%</div></div></div>`;}).join("");}
-function selectTok(sym,net){const t=TOKENS.find(x=>x.sym===sym&&x.net===net);if(!t)return;if(modalFor==="from"){if(t.sym===tTok.sym&&t.net===tTok.net)[fTok,tTok]=[tTok,t];else fTok=t;}else{if(t.sym===fTok.sym&&t.net===fTok.net)[fTok,tTok]=[t,fTok];else tTok=t;}closeTokModal();document.getElementById("fAmt").value="";document.getElementById("tAmt").value="";document.getElementById("swInfo").style.display="none";updateSwapUI();drawChart();}
-const POOLS=[{a:"ETH",b:"USDT",apy:12.4,tvl:"$842M",ba:"#627EEA",bb:"#26A17B",ia:"Ξ",ib:"T"},{a:"BNB",b:"USDT",apy:8.7,tvl:"$1.2B",ba:"#F3BA2F",bb:"#26A17B",ia:"B",ib:"T"},{a:"SOL",b:"USDC",apy:24.1,tvl:"$210M",ba:"#9945FF",bb:"#2775CA",ia:"◎",ib:"C"},{a:"MON",b:"USDT",apy:148,tvl:"$28M",ba:"#836EF9",bb:"#26A17B",ia:"M",ib:"T"},{a:"CVX",b:"ETH",apy:184,tvl:"$14M",ba:"#ff6b00",bb:"#627EEA",ia:"CV",ib:"Ξ"}];
+function filterToks(){
+  const q=document.getElementById("tokSrch").value.toLowerCase();
+  let list=TOKENS.filter(t=>(modalNet==="All"||t.net===modalNet)&&(t.sym.toLowerCase().includes(q)||t.name.toLowerCase().includes(q)));
+  document.getElementById("modalList").innerHTML=list.map(t=>{
+    const d=t.chg>=0;
+    const dec=t.price>100?2:t.price>1?4:t.price>0.0001?6:8;
+    const p2=t.price.toFixed(dec);
+    return `<div class="mtok" onclick="selectTok('${t.sym}','${t.net}')">
+      <div class="mtok-icon" style="background:${t.bg};color:${t.fg};">${t.icon}</div>
+      <div class="mtok-info">
+        <div class="mtok-sym">${t.sym}</div>
+        <div class="mtok-name">${t.name}</div>
+        <span class="mtok-net" style="background:${t.netCol}22;color:${t.netCol};">${t.net}</span>
+      </div>
+      <div class="mtok-right">
+        <div class="mtok-price">$${p2}</div>
+        <div class="mtok-chg ${d?"up":"dn"}">${d?"+":""}${t.chg.toFixed(2)}%</div>
+      </div>
+    </div>`;
+  }).join("");
+}
+function selectTok(sym,net){
+  const t=TOKENS.find(x=>x.sym===sym&&x.net===net);
+  if(!t)return;
+  if(modalFor==="from"){if(t.sym===tTok.sym&&t.net===tTok.net)[fTok,tTok]=[tTok,t];else fTok=t;}
+  else{if(t.sym===fTok.sym&&t.net===fTok.net)[fTok,tTok]=[t,fTok];else tTok=t;}
+  closeTokModal();
+  document.getElementById("fAmt").value="";
+  document.getElementById("tAmt").value="";
+  document.getElementById("swInfo").style.display="none";
+  updateSwapUI();
+  generateCandles();
+}
+
+// ── POOLS ──
+const POOLS=[
+  {a:"ETH",b:"USDT",apy:12.4,tvl:"$842M",ba:"#627EEA",bb:"#26A17B",ia:"Ξ",ib:"T"},
+  {a:"BNB",b:"USDT",apy:8.7,tvl:"$1.2B",ba:"#F3BA2F",bb:"#26A17B",ia:"B",ib:"T"},
+  {a:"SOL",b:"USDC",apy:24.1,tvl:"$210M",ba:"#9945FF",bb:"#2775CA",ia:"◎",ib:"C"},
+  {a:"MON",b:"USDT",apy:148,tvl:"$28M",ba:"#836EF9",bb:"#26A17B",ia:"M",ib:"T"},
+  {a:"CVX",b:"ETH",apy:184,tvl:"$14M",ba:"#ff6b00",bb:"#627EEA",ia:"CV",ib:"Ξ"},
+];
 function renderPools(){document.getElementById("poolList").innerHTML=POOLS.map(p=>`<div class="pool-row"><div class="pool-icons"><div class="pi" style="background:${p.ba};color:#fff;">${p.ia}</div><div class="pi" style="background:${p.bb};color:#fff;">${p.ib}</div></div><span class="pool-name">${p.a}/${p.b}</span><div style="text-align:right;"><div class="pool-apy">${p.apy}%</div><div class="pool-tvl">${p.tvl}</div></div></div>`).join("");}
-function renderRecent(){const dummy=[{from:"0.5 ETH",to:"1,760 USDT",time:"just now"},{from:"200 CAKE",to:"0.92 BNB",time:"1m ago"},{from:"5 SOL",to:"926 USDT",time:"2m ago"},{from:"10K MON",to:"28,400 USDT",time:"3m ago"},{from:"100 ARB",to:"124 USDT",time:"4m ago"}];const list=swapHist.length?swapHist:dummy;document.getElementById("recentList").innerHTML=list.slice(0,8).map(s=>`<div class="sr"><span class="sr-from">${s.from}</span><span class="sr-arr">→</span><span class="sr-to">${s.to}</span><span class="sr-t">${s.time}</span></div>`).join("");}
-function drawChart(){const c=document.getElementById("chart");const par=c.parentElement;c.width=par.clientWidth-40;c.height=160;const ctx=c.getContext("2d");ctx.clearRect(0,0,c.width,c.height);const pts=90;const base=fTok.price;let p=base*.94;const prices=[];for(let i=0;i<pts;i++){p*=(1+(Math.random()-.498)*.004);prices.push(Math.max(p,base*.1));}const mn=Math.min(...prices),mx=Math.max(...prices);const W=c.width,H=c.height,pad=8;const grad=ctx.createLinearGradient(0,0,0,H);grad.addColorStop(0,"rgba(255,107,0,.28)");grad.addColorStop(1,"rgba(255,107,0,0)");ctx.beginPath();prices.forEach((pr,i)=>{const x=pad+(i/(pts-1))*(W-2*pad);const y=H-pad-((pr-mn)/(mx-mn||1))*(H-2*pad);i===0?ctx.moveTo(x,y):ctx.lineTo(x,y);});ctx.lineTo(W-pad,H-pad);ctx.lineTo(pad,H-pad);ctx.closePath();ctx.fillStyle=grad;ctx.fill();ctx.beginPath();prices.forEach((pr,i)=>{const x=pad+(i/(pts-1))*(W-2*pad);const y=H-pad-((pr-mn)/(mx-mn||1))*(H-2*pad);i===0?ctx.moveTo(x,y):ctx.lineTo(x,y);});ctx.strokeStyle="#ff6b00";ctx.lineWidth=2;ctx.shadowBlur=10;ctx.shadowColor="#ff6b00";ctx.stroke();ctx.shadowBlur=0;}
-function setTF(el){document.querySelectorAll(".mn-tab").forEach(b=>b.classList.remove("active"));el.classList.add("active");drawChart();}
-function doRefresh(){calcSwap();toast("Refreshed ✓","ok");}
-function toast(msg,type="ok"){const el=document.getElementById("toastEl");el.textContent=msg;el.className="toast "+type;setTimeout(()=>el.classList.add("show"),10);setTimeout(()=>el.classList.remove("show"),3500);}
-window.addEventListener("resize",drawChart);
-init();
-</script>
 
-<script>
-// Real prices from CoinGecko
-const LIVE_PRICES = {
-  "ETH": 1594.43,
-  "WETH": 1594.43,
-  "BTC": 61621,
-  "WBTC": 61621,
-  "USDT": 0.999532,
-  "USDC": 0.999784,
-  "BNB": 580.07,
-  "SOL": 63.9,
-  "XRP": 1.12,
-  "DOGE": 0.083543,
-  "SHIB": 4.65e-06,
-  "PEPE": 2.73e-06,
-  "AVAX": 6.77,
-  "LINK": 7.58,
-  "UNI": 2.53,
-  "MATIC": 0,
-  "ARB": 0.08205,
-  "OP": 0.09491,
-  "AAVE": 62.34,
-  "GRT": 0.02000086,
-};
-const LIVE_CHG = {
-  "ETH": 1.89,
-  "BTC": 1.43,
-  "BNB": 1.33,
-  "SOL": 1.22,
-  "XRP": 2.86,
-  "DOGE": 3.35,
-  "SHIB": 2.99,
-  "PEPE": 2.88,
-  "AVAX": 2.91,
-  "LINK": 3.85,
-  "UNI": 4.57,
-  "MATIC": 0,
-  "ARB": 3.62,
-  "OP": -1.36,
-};
+// ── RECENT ──
+function renderRecent(){
+  const dummy=[{from:"0.5 ETH",to:"796 USDT",time:"just now"},{from:"200 CAKE",to:"0.92 BNB",time:"1m ago"},{from:"5 SOL",to:"318 USDT",time:"2m ago"},{from:"10K MON",to:"28,400 USDT",time:"3m ago"},{from:"100 ARB",to:"8.2 USDT",time:"4m ago"}];
+  const list=swapHist.length?swapHist:dummy;
+  document.getElementById("recentList").innerHTML=list.slice(0,8).map(s=>`<div class="sr"><span class="sr-from">${s.from}</span><span class="sr-arr">→</span><span class="sr-to">${s.to}</span><span class="sr-t">${s.time}</span></div>`).join("");
+}
 
-// Update TOKENS with real prices
-TOKENS.forEach(t => {
-  if(LIVE_PRICES[t.sym]) t.price = LIVE_PRICES[t.sym];
-  if(LIVE_CHG[t.sym] !== undefined) t.chg = LIVE_CHG[t.sym];
-});
-
-// Auto refresh every 60 seconds
-setInterval(() => {
-  fetch("https://api.coingecko.com/api/v3/simple/price?ids=ethereum,bitcoin,tether,usd-coin,binancecoin,solana,ripple,dogecoin,shiba-inu,pepe,avalanche-2,chainlink,uniswap,matic-network,arbitrum,optimism&vs_currencies=usd&include_24hr_change=true")
-    .then(r => r.json())
-    .then(d => {
-      const map = {ETH:"ethereum",BTC:"bitcoin",USDT:"tether",USDC:"usd-coin",BNB:"binancecoin",SOL:"solana",XRP:"ripple",DOGE:"dogecoin",SHIB:"shiba-inu",PEPE:"pepe",AVAX:"avalanche-2",LINK:"chainlink",UNI:"uniswap",MATIC:"matic-network",ARB:"arbitrum",OP:"optimism"};
-      TOKENS.forEach(t => {
-        if(map[t.sym] && d[map[t.sym]]) {
-          t.price = d[map[t.sym]].usd;
-          t.chg = d[map[t.sym]].usd_24h_change || t.chg;
+// ── LIVE PRICE FETCH ──
+function fetchLivePrices(){
+  const ids="ethereum,bitcoin,tether,usd-coin,binancecoin,solana,ripple,dogecoin,shiba-inu,pepe,avalanche-2,chainlink,uniswap,matic-network,arbitrum,optimism,aave,near,sui";
+  const url="https://api.coingecko.com/api/v3/simple/price?ids="+ids+"&vs_currencies=usd&include_24hr_change=true";
+  fetch(url)
+    .then(r=>r.json())
+    .then(d=>{
+      const map={ETH:"ethereum",WETH:"ethereum",BTC:"bitcoin",WBTC:"bitcoin",USDT:"tether",USDC:"usd-coin",BNB:"binancecoin",SOL:"solana",XRP:"ripple",DOGE:"dogecoin",SHIB:"shiba-inu",PEPE:"pepe",AVAX:"avalanche-2",LINK:"chainlink",UNI:"uniswap",MATIC:"matic-network",ARB:"arbitrum",OP:"optimism",AAVE:"aave",NEAR:"near",SUI:"sui"};
+      TOKENS.forEach(t=>{
+        if(map[t.sym]&&d[map[t.sym]]){
+          t.price=d[map[t.sym]].usd||t.price;
+          t.chg=d[map[t.sym]].usd_24h_change||t.chg;
         }
       });
-      updateSwapUI();
-      calcSwap();
-      console.log("✅ Prices updated!");
-    }).catch(e => console.log("Price update failed:", e));
-}, 60000);
+      updateSwapUI();renderTicker();
+      console.log("✅ Live prices updated!");
+    }).catch(e=>console.log("Price fetch failed:",e));
+}
 
-console.log("✅ Live prices loaded!");
+// ── TOAST ──
+function toast(msg,type="ok"){const el=document.getElementById("toastEl");el.textContent=msg;el.className="toast "+type;setTimeout(()=>el.classList.add("show"),10);setTimeout(()=>el.classList.remove("show"),3500);}
+
+// ── INIT ──
+function init(){
+  renderModalNets();
+  renderTicker();
+  renderPools();
+  renderRecent();
+  updateSwapUI();
+  initChart();
+  fetchLivePrices();
+  setInterval(fetchLivePrices, 60000);
+  setInterval(renderTicker, 5000);
+}
+window.addEventListener("resize",()=>{if(chart)chart.applyOptions({width:document.getElementById("chartDiv").clientWidth});});
+init();
 </script>
 </body>
 </html>
