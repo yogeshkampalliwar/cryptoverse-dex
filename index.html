@@ -1,0 +1,792 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>CryptoVerse Dashboard</title>
+<link href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg-primary: #0b0e11;
+    --bg-card: #161a1e;
+    --bg-card2: #1e2329;
+    --binance-yellow: #f0b90b;
+    --binance-green: #03a66d;
+    --binance-red: #cf304a;
+    --text-primary: #eaecef;
+    --text-secondary: #848e9c;
+    --text-dim: #5e6673;
+    --border: #2b3139;
+    --accent-blue: #1890ff;
+    --greed-green: #16c784;
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    background: var(--bg-primary);
+    color: var(--text-primary);
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 13px;
+    min-height: 100vh;
+  }
+
+  /* ── TICKER ── */
+  .ticker-wrap {
+    background: #0d1117;
+    border-bottom: 1px solid var(--border);
+    overflow: hidden;
+    height: 28px;
+    display: flex;
+    align-items: center;
+  }
+  .ticker {
+    display: flex;
+    gap: 32px;
+    animation: scroll 30s linear infinite;
+    white-space: nowrap;
+    padding-left: 100%;
+  }
+  @keyframes scroll { from{transform:translateX(0)} to{transform:translateX(-50%)} }
+  .ticker span { color: var(--text-secondary); font-size: 11px; }
+  .ticker span b { color: var(--binance-yellow); font-weight: 600; }
+  .ticker .up { color: var(--binance-green); }
+  .ticker .dn { color: var(--binance-red); }
+
+  /* ── HEADER ── */
+  header {
+    background: var(--bg-card);
+    border-bottom: 1px solid var(--border);
+    padding: 10px 16px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .logo {
+    font-family: 'Rajdhani', sans-serif;
+    font-size: 22px;
+    font-weight: 700;
+    letter-spacing: 1px;
+    color: var(--binance-yellow);
+    text-shadow: 0 0 18px rgba(240,185,11,0.35);
+  }
+  .logo span { color: var(--text-primary); }
+  .live-badge {
+    background: var(--binance-green);
+    color: #fff;
+    font-size: 10px;
+    font-weight: 700;
+    padding: 3px 8px;
+    border-radius: 3px;
+    letter-spacing: 1px;
+    animation: pulse 2s infinite;
+  }
+  @keyframes pulse {
+    0%,100%{box-shadow:0 0 0 0 rgba(3,166,109,0.5)}
+    50%{box-shadow:0 0 0 6px rgba(3,166,109,0)}
+  }
+
+  /* ── NAV TABS ── */
+  .tabs {
+    background: var(--bg-card);
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    gap: 0;
+    overflow-x: auto;
+    scrollbar-width: none;
+    padding: 0 8px;
+  }
+  .tabs::-webkit-scrollbar { display: none; }
+  .tab {
+    padding: 10px 14px;
+    font-family: 'Rajdhani', sans-serif;
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--text-secondary);
+    white-space: nowrap;
+    border-bottom: 2px solid transparent;
+    cursor: pointer;
+    transition: all .2s;
+  }
+  .tab.active { color: var(--binance-yellow); border-bottom-color: var(--binance-yellow); }
+  .tab:hover { color: var(--text-primary); }
+
+  /* ── MAIN LAYOUT ── */
+  main { padding: 12px; display: flex; flex-direction: column; gap: 12px; }
+
+  /* ── TOP ROW ── */
+  .top-row { display: flex; gap: 12px; }
+
+  /* ── FEAR & GREED ── */
+  .fear-greed {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 14px;
+    min-width: 160px;
+    flex: 0 0 160px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+  }
+  .fg-title {
+    font-family: 'Rajdhani', sans-serif;
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--text-secondary);
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    display: flex;
+    align-items: center;
+    gap: 5px;
+  }
+  .fg-title .dot { width: 7px; height: 7px; border-radius: 50%; background: var(--binance-green); box-shadow: 0 0 6px var(--binance-green); }
+  .fg-gauge {
+    position: relative;
+    width: 120px;
+    height: 70px;
+  }
+  .fg-gauge svg { width: 120px; height: 70px; }
+  .fg-value {
+    font-family: 'Rajdhani', sans-serif;
+    font-size: 32px;
+    font-weight: 700;
+    color: var(--greed-green);
+    line-height: 1;
+  }
+  .fg-label {
+    font-family: 'Rajdhani', sans-serif;
+    font-size: 14px;
+    font-weight: 700;
+    color: var(--greed-green);
+    text-transform: uppercase;
+    letter-spacing: 1px;
+  }
+  .fg-caution {
+    font-size: 10px;
+    color: var(--binance-yellow);
+    text-align: center;
+    line-height: 1.4;
+    background: rgba(240,185,11,0.08);
+    border: 1px solid rgba(240,185,11,0.25);
+    border-radius: 5px;
+    padding: 5px 8px;
+  }
+
+  /* ── SECTION TITLE ── */
+  .section-title {
+    font-family: 'Rajdhani', sans-serif;
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--binance-yellow);
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 4px 0 8px;
+    border-bottom: 1px solid var(--border);
+    margin-bottom: 4px;
+  }
+  .section-title::before { content: ''; display: block; width: 3px; height: 16px; background: var(--binance-yellow); border-radius: 2px; }
+
+  /* ── CRYPTO GRID ── */
+  .crypto-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 8px;
+    flex: 1;
+  }
+  .crypto-card {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 10px;
+    cursor: pointer;
+    transition: all .2s;
+    position: relative;
+    overflow: hidden;
+  }
+  .crypto-card::after {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 2px;
+    background: var(--border);
+    transition: all .2s;
+  }
+  .crypto-card:hover { border-color: var(--binance-yellow); transform: translateY(-1px); }
+  .crypto-card:hover::after { background: var(--binance-yellow); }
+  .cc-symbol {
+    font-family: 'Rajdhani', sans-serif;
+    font-size: 14px;
+    font-weight: 700;
+    margin-bottom: 1px;
+  }
+  .cc-name { font-size: 9px; color: var(--text-dim); margin-bottom: 6px; text-transform: uppercase; letter-spacing: .5px; }
+  .cc-price {
+    font-family: 'Rajdhani', sans-serif;
+    font-size: 16px;
+    font-weight: 700;
+    color: var(--text-primary);
+    margin-bottom: 4px;
+    letter-spacing: .5px;
+  }
+  .cc-change {
+    font-family: 'Rajdhani', sans-serif;
+    font-size: 13px;
+    font-weight: 600;
+    display: flex;
+    align-items: center;
+    gap: 3px;
+    margin-bottom: 3px;
+  }
+  .up { color: var(--binance-green); }
+  .dn { color: var(--binance-red); }
+  .cc-inr { font-size: 9px; color: var(--text-dim); }
+
+  /* Color accents per coin */
+  .card-btc .cc-symbol { color: #f7931a; }
+  .card-eth .cc-symbol { color: #627eea; }
+  .card-usdt .cc-symbol { color: #26a17b; }
+  .card-bnb .cc-symbol { color: var(--binance-yellow); }
+  .card-xrp .cc-symbol { color: #346aa9; }
+  .card-usdc .cc-symbol { color: #2775ca; }
+  .card-sol .cc-symbol { color: #9945ff; }
+  .card-trx .cc-symbol { color: #ff060a; }
+  .card-doge .cc-symbol { color: #c2a633; }
+  .card-hype .cc-symbol { color: #00d4ff; }
+  .card-usds .cc-symbol { color: #3282b8; }
+  .card-figr .cc-symbol { color: #e44d7b; }
+
+  /* ── COMMODITIES ── */
+  .comm-section { background: var(--bg-card); border: 1px solid var(--border); border-radius: 10px; padding: 14px; }
+  .comm-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 8px;
+  }
+  .comm-card {
+    background: var(--bg-card2);
+    border: 1px solid var(--border);
+    border-radius: 7px;
+    padding: 10px 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    transition: border-color .2s;
+  }
+  .comm-card:hover { border-color: var(--binance-yellow); }
+  .comm-symbol {
+    font-family: 'Rajdhani', sans-serif;
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--binance-yellow);
+    letter-spacing: .5px;
+  }
+  .comm-name { font-size: 9px; color: var(--text-dim); margin-bottom: 4px; }
+  .comm-price {
+    font-family: 'Rajdhani', sans-serif;
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--text-primary);
+    letter-spacing: .5px;
+  }
+  .comm-change {
+    font-family: 'Rajdhani', sans-serif;
+    font-size: 13px;
+    font-weight: 600;
+    display: flex;
+    align-items: center;
+    gap: 3px;
+  }
+
+  /* ── FOREX ── */
+  .forex-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
+  .forex-card {
+    background: var(--bg-card2);
+    border: 1px solid var(--border);
+    border-radius: 7px;
+    padding: 10px 12px;
+    transition: border-color .2s;
+  }
+  .forex-card:hover { border-color: var(--accent-blue); }
+  .forex-pair {
+    font-family: 'Rajdhani', sans-serif;
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--accent-blue);
+  }
+  .forex-type { font-size: 9px; color: var(--text-dim); margin-bottom: 4px; }
+  .forex-rate {
+    font-family: 'Rajdhani', sans-serif;
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--text-primary);
+  }
+  .forex-change {
+    font-family: 'Rajdhani', sans-serif;
+    font-size: 13px;
+    font-weight: 600;
+    display: flex;
+    align-items: center;
+    gap: 3px;
+  }
+
+  .triangle-up::before { content: '▲ '; }
+  .triangle-dn::before { content: '▼ '; }
+
+  /* ── FOOTER ── */
+  footer {
+    text-align: center;
+    padding: 14px;
+    font-size: 10px;
+    color: var(--text-dim);
+    border-top: 1px solid var(--border);
+    letter-spacing: .5px;
+  }
+  footer span { color: var(--binance-yellow); }
+
+  /* CoinGecko badge */
+  .api-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    background: rgba(240,185,11,0.1);
+    border: 1px solid rgba(240,185,11,0.3);
+    border-radius: 4px;
+    padding: 2px 8px;
+    font-size: 10px;
+    color: var(--binance-yellow);
+    font-weight: 600;
+    letter-spacing: .5px;
+  }
+</style>
+</head>
+<body>
+
+<!-- TICKER -->
+<div class="ticker-wrap">
+  <div class="ticker">
+    <span><b>BTC</b> $73,575 <i class="up">▲0.64%</i></span>
+    <span><b>ETH</b> $2,015 <i class="up">▲0.93%</i></span>
+    <span><b>BNB</b> $672.28 <i class="up">▲5.90%</i></span>
+    <span><b>SOL</b> $82.21 <i class="up">▲1.42%</i></span>
+    <span><b>XRP</b> $1.34 <i class="up">▲2.75%</i></span>
+    <span><b>DOGE</b> $0.1006 <i class="up">▲2.38%</i></span>
+    <span><b>XAU/USD</b> $3,285 <i class="up">▲0.62%</i></span>
+    <span><b>EUR/USD</b> 1.084 <i class="up">▲0.18%</i></span>
+    <!-- duplicate for seamless loop -->
+    <span><b>BTC</b> $73,575 <i class="up">▲0.64%</i></span>
+    <span><b>ETH</b> $2,015 <i class="up">▲0.93%</i></span>
+    <span><b>BNB</b> $672.28 <i class="up">▲5.90%</i></span>
+    <span><b>SOL</b> $82.21 <i class="up">▲1.42%</i></span>
+    <span><b>XRP</b> $1.34 <i class="up">▲2.75%</i></span>
+    <span><b>DOGE</b> $0.1006 <i class="up">▲2.38%</i></span>
+  </div>
+</div>
+
+<!-- HEADER -->
+<header>
+  <div class="logo">Crypto<span>Verse</span></div>
+  <div style="display:flex;gap:8px;align-items:center">
+    <div class="api-badge">CoinGecko API</div>
+    <div class="live-badge">● LIVE</div>
+  </div>
+</header>
+
+<!-- TABS -->
+<div class="tabs">
+  <div class="tab active">🏠 Overview</div>
+  <div class="tab">🏆 Top 50</div>
+  <div class="tab">🚀 Gainers</div>
+  <div class="tab">💱 Forex/Gold</div>
+  <div class="tab">📊 TA Tools</div>
+  <div class="tab">💼 Portfolio</div>
+  <div class="tab">🧮 Calculator</div>
+  <div class="tab">₿ BTC Explorer</div>
+  <div class="tab">🪂 Airdrops</div>
+  <div class="tab">🌐 DeFi</div>
+</div>
+
+<main>
+
+  <!-- TOP ROW: Fear & Greed + Live Prices -->
+  <div class="top-row">
+
+    <!-- FEAR & GREED -->
+    <div class="fear-greed">
+      <div class="fg-title"><span class="dot"></span> Fear &amp; Greed</div>
+      <div class="fg-gauge">
+        <svg viewBox="0 0 120 70">
+          <!-- background arc -->
+          <path d="M10,65 A55,55 0 0,1 110,65" fill="none" stroke="#2b3139" stroke-width="14" stroke-linecap="round"/>
+          <!-- red zone -->
+          <path d="M10,65 A55,55 0 0,1 32,22" fill="none" stroke="#cf304a" stroke-width="14" stroke-linecap="round" opacity=".7"/>
+          <!-- orange zone -->
+          <path d="M32,22 A55,55 0 0,1 60,10" fill="none" stroke="#f0b90b" stroke-width="14" stroke-linecap="round" opacity=".7"/>
+          <!-- green zone -->
+          <path d="M60,10 A55,55 0 0,1 110,65" fill="none" stroke="#03a66d" stroke-width="14" stroke-linecap="round" opacity=".7"/>
+          <!-- needle at ~75 (greed) -->
+          <line x1="60" y1="65" x2="98" y2="25" stroke="#eaecef" stroke-width="2.5" stroke-linecap="round"/>
+          <circle cx="60" cy="65" r="5" fill="#eaecef"/>
+          <!-- labels -->
+          <text x="6" y="72" fill="#848e9c" font-size="7" font-family="IBM Plex Mono">Fear</text>
+          <text x="88" y="72" fill="#848e9c" font-size="7" font-family="IBM Plex Mono">Greed</text>
+        </svg>
+      </div>
+      <div class="fg-value">75</div>
+      <div class="fg-label">GREED</div>
+      <div class="fg-caution">⚠ Market is in Greed territory. Caution advised.</div>
+    </div>
+
+    <!-- LIVE CRYPTO PRICES -->
+    <div style="flex:1;display:flex;flex-direction:column;gap:8px;">
+      <div class="section-title">🔥 Live Crypto Prices</div>
+      <div class="crypto-grid">
+
+        <div class="crypto-card card-btc">
+          <div class="cc-symbol">BTC</div>
+          <div class="cc-name">Bitcoin</div>
+          <div class="cc-price" id="price-btc">$73,575</div>
+          <div class="cc-change up" id="chg-btc">▲ 0.64%</div>
+          <div class="cc-inr" id="inr-btc">₹61,44,984</div>
+        </div>
+
+        <div class="crypto-card card-eth">
+          <div class="cc-symbol">ETH</div>
+          <div class="cc-name">Ethereum</div>
+          <div class="cc-price" id="price-eth">$2,015</div>
+          <div class="cc-change up" id="chg-eth">▲ 0.93%</div>
+          <div class="cc-inr" id="inr-eth">₹1,68,294</div>
+        </div>
+
+        <div class="crypto-card card-usdt">
+          <div class="cc-symbol">USDT</div>
+          <div class="cc-name">Tether</div>
+          <div class="cc-price">$0.9985</div>
+          <div class="cc-change up triangle-up">0.00%</div>
+          <div class="cc-inr">₹83</div>
+        </div>
+
+        <div class="crypto-card card-bnb">
+          <div class="cc-symbol">BNB</div>
+          <div class="cc-name">BNB</div>
+          <div class="cc-price">$672.28</div>
+          <div class="cc-change up triangle-up">5.90%</div>
+          <div class="cc-inr">₹56,149</div>
+        </div>
+
+        <div class="crypto-card card-xrp">
+          <div class="cc-symbol">XRP</div>
+          <div class="cc-name">XRP</div>
+          <div class="cc-price">$1.34</div>
+          <div class="cc-change up triangle-up">2.75%</div>
+          <div class="cc-inr">₹112</div>
+        </div>
+
+        <div class="crypto-card card-usdc">
+          <div class="cc-symbol">USDC</div>
+          <div class="cc-name">USD Coin</div>
+          <div class="cc-price">$0.9995</div>
+          <div class="cc-change up triangle-up">0.00%</div>
+          <div class="cc-inr">₹83</div>
+        </div>
+
+        <div class="crypto-card card-sol">
+          <div class="cc-symbol">SOL</div>
+          <div class="cc-name">Solana</div>
+          <div class="cc-price">$82.21</div>
+          <div class="cc-change up triangle-up">1.42%</div>
+          <div class="cc-inr">₹6,866</div>
+        </div>
+
+        <div class="crypto-card" style="">
+          <div class="cc-symbol" style="color:#e74c3c">TRX</div>
+          <div class="cc-name">TRON</div>
+          <div class="cc-price">$0.3438</div>
+          <div class="cc-change dn triangle-dn">0.41%</div>
+          <div class="cc-inr">₹29</div>
+        </div>
+
+        <div class="crypto-card card-figr">
+          <div class="cc-symbol">FIGR</div>
+          <div class="cc-name">Figure Heloc</div>
+          <div class="cc-price">$1.03</div>
+          <div class="cc-change dn triangle-dn">0.09%</div>
+          <div class="cc-inr">₹86</div>
+        </div>
+
+        <div class="crypto-card card-doge">
+          <div class="cc-symbol">DOGE</div>
+          <div class="cc-name">Dogecoin</div>
+          <div class="cc-price">$0.1006</div>
+          <div class="cc-change up triangle-up">2.38%</div>
+          <div class="cc-inr">₹8</div>
+        </div>
+
+        <div class="crypto-card card-hype">
+          <div class="cc-symbol">HYPE</div>
+          <div class="cc-name">Hyperliquid</div>
+          <div class="cc-price">$67.60</div>
+          <div class="cc-change up triangle-up">9.08%</div>
+          <div class="cc-inr">₹5,646</div>
+        </div>
+
+        <div class="crypto-card card-usds">
+          <div class="cc-symbol">USDS</div>
+          <div class="cc-name">USDS</div>
+          <div class="cc-price">$0.9994</div>
+          <div class="cc-change dn triangle-dn">0.00%</div>
+          <div class="cc-inr">₹83</div>
+        </div>
+
+      </div>
+    </div>
+  </div>
+
+  <!-- COMMODITIES -->
+  <div class="comm-section">
+    <div class="section-title">🪙 Commodities, Forex &amp; Indices</div>
+
+    <div style="margin-bottom:10px;">
+      <div style="font-family:'Rajdhani',sans-serif;font-size:12px;color:var(--text-secondary);letter-spacing:1px;text-transform:uppercase;margin-bottom:8px;">Commodities</div>
+      <div class="comm-grid">
+        <div class="comm-card">
+          <div class="comm-symbol">XAU/USD</div>
+          <div class="comm-name">Gold · $/oz</div>
+          <div class="comm-price" id="price-xau">3,285.40</div>
+          <div class="comm-change up triangle-up">0.62%</div>
+        </div>
+        <div class="comm-card">
+          <div class="comm-symbol">XAG/USD</div>
+          <div class="comm-name">Silver · $/oz</div>
+          <div class="comm-price" id="price-xag">32.85</div>
+          <div class="comm-change up triangle-up">1.10%</div>
+        </div>
+        <div class="comm-card">
+          <div class="comm-symbol">WTI</div>
+          <div class="comm-name">Crude Oil · $/bbl</div>
+          <div class="comm-price" id="price-wti">87.36</div>
+          <div class="comm-change dn triangle-dn">0.80%</div>
+        </div>
+        <div class="comm-card">
+          <div class="comm-symbol">BRENT</div>
+          <div class="comm-name">Brent Oil · $/bbl</div>
+          <div class="comm-price" id="price-brent">91.12</div>
+          <div class="comm-change dn triangle-dn">0.60%</div>
+        </div>
+        <div class="comm-card">
+          <div class="comm-symbol">COPPER</div>
+          <div class="comm-name">Copper · $/lb</div>
+          <div class="comm-price" id="price-copper">6.39</div>
+          <div class="comm-change up triangle-up">0.40%</div>
+        </div>
+        <div class="comm-card">
+          <div class="comm-symbol">NAT GAS</div>
+          <div class="comm-name">Nat. Gas · $/MMBtu</div>
+          <div class="comm-price" id="price-natgas">3.29</div>
+          <div class="comm-change dn triangle-dn">1.20%</div>
+        </div>
+      </div>
+    </div>
+
+    <div>
+      <div style="font-family:'Rajdhani',sans-serif;font-size:12px;color:var(--text-secondary);letter-spacing:1px;text-transform:uppercase;margin-bottom:8px;">Forex &amp; Indices</div>
+      <div class="forex-grid">
+        <div class="forex-card">
+          <div class="forex-pair">EUR/USD</div>
+          <div class="forex-type">Euro · Rate</div>
+          <div class="forex-rate" id="rate-eurusd">1.1658</div>
+          <div class="forex-change up triangle-up">0.18%</div>
+        </div>
+        <div class="forex-card">
+          <div class="forex-pair">GBP/USD</div>
+          <div class="forex-type">Pound · Rate</div>
+          <div class="forex-rate" id="rate-gbpusd">1.3448</div>
+          <div class="forex-change up triangle-up">0.22%</div>
+        </div>
+        <div class="forex-card">
+          <div class="forex-pair">USD/JPY</div>
+          <div class="forex-type">Yen · Rate</div>
+          <div class="forex-rate" id="rate-usdjpy">159.25</div>
+          <div class="forex-change dn triangle-dn">0.12%</div>
+        </div>
+        <div class="forex-card">
+          <div class="forex-pair">USD/INR</div>
+          <div class="forex-type">Rupee · ₹/$</div>
+          <div class="forex-rate" id="rate-usdinr">95.2</div>
+          <div class="forex-change up triangle-up">0.08%</div>
+        </div>
+        <div class="forex-card">
+          <div class="forex-pair">USD/CHF</div>
+          <div class="forex-type">Swiss Fr. · Rate</div>
+          <div class="forex-rate" id="rate-usdchf">0.8920</div>
+          <div class="forex-change dn triangle-dn">0.05%</div>
+        </div>
+        <div class="forex-card">
+          <div class="forex-pair">AUD/USD</div>
+          <div class="forex-type">Aussie · Rate</div>
+          <div class="forex-rate" id="rate-audusd">0.6510</div>
+          <div class="forex-change up triangle-up">0.15%</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</main>
+
+<footer>
+  <span id="last-updated" style="display:block;margin-bottom:4px;color:var(--text-dim);font-size:9px;">Loading live prices...</span>Powered by <span>CryptoVerse</span> · Data via CoinGecko API &amp; Live Rates · May 2026
+</footer>
+
+
+<script>
+// ── LIVE PRICE FETCHER ──────────────────────────────────────────────
+const USD_INR = 83.52;
+
+function setVal(id, val) {
+  const el = document.getElementById(id);
+  if (el) el.textContent = val;
+}
+function setClass(id, cls) {
+  const el = document.getElementById(id);
+  if (el) { el.classList.remove('up','dn'); el.classList.add(cls); }
+}
+function fmt(n, dec=2) { return Number(n).toLocaleString('en-US',{minimumFractionDigits:dec,maximumFractionDigits:dec}); }
+function pctClass(v) { return parseFloat(v) >= 0 ? 'up' : 'dn'; }
+function pctArrow(v) { return parseFloat(v) >= 0 ? '▲ ' : '▼ '; }
+
+// ── 1. METALS (gold, silver) via metals.live ──
+async function fetchMetals() {
+  try {
+    const r = await fetch('https://api.metals.live/v1/spot/gold,silver');
+    const d = await r.json();
+    d.forEach(item => {
+      if (item.gold) {
+        setVal('price-xau', fmt(item.gold));
+      }
+      if (item.silver) {
+        setVal('price-xag', fmt(item.silver));
+      }
+    });
+  } catch(e) { console.warn('Metals API error', e); }
+}
+
+// ── 2. FOREX via frankfurter.app ──
+async function fetchForex() {
+  try {
+    const r = await fetch('https://api.frankfurter.app/latest?from=USD&to=EUR,GBP,JPY,INR,CHF,AUD');
+    const d = await r.json();
+    const rates = d.rates;
+    if (rates.EUR) setVal('rate-eurusd', fmt(1/rates.EUR, 4));
+    if (rates.GBP) setVal('rate-gbpusd', fmt(1/rates.GBP, 4));
+    if (rates.JPY) setVal('rate-usdjpy', fmt(rates.JPY, 2));
+    if (rates.INR) { setVal('rate-usdinr', fmt(rates.INR, 2)); }
+    if (rates.CHF) setVal('rate-usdchf', fmt(rates.CHF, 4));
+    if (rates.AUD) setVal('rate-audusd', fmt(1/rates.AUD, 4));
+  } catch(e) { console.warn('Forex API error', e); }
+}
+
+// ── 3. OIL via Yahoo Finance proxy ──
+async function fetchOil() {
+  try {
+    // WTI
+    const wti = await fetch('https://query1.finance.yahoo.com/v8/finance/chart/CL%3DF?interval=1d&range=2d');
+    const wd = await wti.json();
+    const wtiPrice = wd?.chart?.result?.[0]?.meta?.regularMarketPrice;
+    if (wtiPrice) setVal('price-wti', fmt(wtiPrice));
+
+    // Brent
+    const brent = await fetch('https://query1.finance.yahoo.com/v8/finance/chart/BZ%3DF?interval=1d&range=2d');
+    const bd = await brent.json();
+    const brentPrice = bd?.chart?.result?.[0]?.meta?.regularMarketPrice;
+    if (brentPrice) setVal('price-brent', fmt(brentPrice));
+
+    // Natural Gas
+    const ng = await fetch('https://query1.finance.yahoo.com/v8/finance/chart/NG%3DF?interval=1d&range=2d');
+    const nd = await ng.json();
+    const ngPrice = nd?.chart?.result?.[0]?.meta?.regularMarketPrice;
+    if (ngPrice) setVal('price-natgas', fmt(ngPrice));
+
+    // Copper
+    const cu = await fetch('https://query1.finance.yahoo.com/v8/finance/chart/HG%3DF?interval=1d&range=2d');
+    const cd = await cu.json();
+    const cuPrice = cd?.chart?.result?.[0]?.meta?.regularMarketPrice;
+    if (cuPrice) setVal('price-copper', fmt(cuPrice));
+  } catch(e) { console.warn('Oil API error', e); }
+}
+
+// ── 4. CRYPTO via CoinGecko ──
+async function fetchCrypto() {
+  try {
+    const ids = 'bitcoin,ethereum,tether,binancecoin,ripple,usd-coin,solana,tron,dogecoin,hyperliquid,dollar';
+    const r = await fetch(`https://api.coingecko.com/api/v3/simple/price?ids=${ids}&vs_currencies=usd,inr&include_24hr_change=true`);
+    const d = await r.json();
+    const map = {
+      'bitcoin':      ['btc'],
+      'ethereum':     ['eth'],
+      'tether':       ['usdt'],
+      'binancecoin':  ['bnb'],
+      'ripple':       ['xrp'],
+      'usd-coin':     ['usdc'],
+      'solana':       ['sol'],
+      'tron':         ['trx'],
+      'dogecoin':     ['doge'],
+      'hyperliquid':  ['hype'],
+    };
+    Object.entries(map).forEach(([id, [sym]]) => {
+      const coin = d[id];
+      if (!coin) return;
+      const price = coin.usd;
+      const inr   = coin.inr;
+      const chg   = coin.usd_24h_change;
+      // format price
+      let priceStr = price >= 1000 ? '$'+fmt(price,0) : price >= 1 ? '$'+fmt(price,2) : '$'+fmt(price,5);
+      setVal(`price-${sym}`, priceStr);
+      if (inr) setVal(`inr-${sym}`, '₹'+fmt(inr,0));
+      if (chg !== undefined) {
+        const cls = pctClass(chg);
+        const el = document.getElementById(`chg-${sym}`);
+        if (el) {
+          el.className = `cc-change ${cls}`;
+          el.textContent = pctArrow(chg) + Math.abs(chg).toFixed(2) + '%';
+        }
+      }
+    });
+  } catch(e) { console.warn('CoinGecko error', e); }
+}
+
+// ── REFRESH BUTTON ──
+function addRefreshBtn() {
+  const btn = document.createElement('button');
+  btn.id = 'refresh-btn';
+  btn.innerHTML = '⟳ Refresh';
+  btn.style.cssText = `
+    position:fixed;bottom:20px;right:20px;
+    background:#f0b90b;color:#000;
+    font-family:'Rajdhani',sans-serif;font-weight:700;font-size:14px;
+    border:none;border-radius:6px;padding:8px 16px;cursor:pointer;
+    box-shadow:0 4px 12px rgba(240,185,11,0.4);z-index:999;
+    transition:opacity .2s;
+  `;
+  btn.onclick = () => { btn.textContent='Loading...'; loadAll().then(()=>{btn.innerHTML='⟳ Refresh';}); };
+  document.body.appendChild(btn);
+}
+
+async function loadAll() {
+  await Promise.allSettled([fetchMetals(), fetchForex(), fetchOil(), fetchCrypto()]);
+  // update timestamp
+  const ts = document.getElementById('last-updated');
+  if (ts) ts.textContent = 'Last updated: ' + new Date().toLocaleTimeString();
+}
+
+document.addEventListener('DOMContentLoaded', () => {
+  addRefreshBtn();
+  loadAll();
+  // auto refresh every 60 seconds
+  setInterval(loadAll, 60000);
+});
+</script>
+
+</body>
+</html>
