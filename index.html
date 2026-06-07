@@ -1,792 +1,301 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
-<title>CryptoVerse Dashboard</title>
-<link href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+<title>CryptoVerse DEX</title>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet"/>
 <style>
-  :root {
-    --bg-primary: #0b0e11;
-    --bg-card: #161a1e;
-    --bg-card2: #1e2329;
-    --binance-yellow: #f0b90b;
-    --binance-green: #03a66d;
-    --binance-red: #cf304a;
-    --text-primary: #eaecef;
-    --text-secondary: #848e9c;
-    --text-dim: #5e6673;
-    --border: #2b3139;
-    --accent-blue: #1890ff;
-    --greed-green: #16c784;
-  }
-  * { margin: 0; padding: 0; box-sizing: border-box; }
-  body {
-    background: var(--bg-primary);
-    color: var(--text-primary);
-    font-family: 'IBM Plex Mono', monospace;
-    font-size: 13px;
-    min-height: 100vh;
-  }
-
-  /* ── TICKER ── */
-  .ticker-wrap {
-    background: #0d1117;
-    border-bottom: 1px solid var(--border);
-    overflow: hidden;
-    height: 28px;
-    display: flex;
-    align-items: center;
-  }
-  .ticker {
-    display: flex;
-    gap: 32px;
-    animation: scroll 30s linear infinite;
-    white-space: nowrap;
-    padding-left: 100%;
-  }
-  @keyframes scroll { from{transform:translateX(0)} to{transform:translateX(-50%)} }
-  .ticker span { color: var(--text-secondary); font-size: 11px; }
-  .ticker span b { color: var(--binance-yellow); font-weight: 600; }
-  .ticker .up { color: var(--binance-green); }
-  .ticker .dn { color: var(--binance-red); }
-
-  /* ── HEADER ── */
-  header {
-    background: var(--bg-card);
-    border-bottom: 1px solid var(--border);
-    padding: 10px 16px;
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-  }
-  .logo {
-    font-family: 'Rajdhani', sans-serif;
-    font-size: 22px;
-    font-weight: 700;
-    letter-spacing: 1px;
-    color: var(--binance-yellow);
-    text-shadow: 0 0 18px rgba(240,185,11,0.35);
-  }
-  .logo span { color: var(--text-primary); }
-  .live-badge {
-    background: var(--binance-green);
-    color: #fff;
-    font-size: 10px;
-    font-weight: 700;
-    padding: 3px 8px;
-    border-radius: 3px;
-    letter-spacing: 1px;
-    animation: pulse 2s infinite;
-  }
-  @keyframes pulse {
-    0%,100%{box-shadow:0 0 0 0 rgba(3,166,109,0.5)}
-    50%{box-shadow:0 0 0 6px rgba(3,166,109,0)}
-  }
-
-  /* ── NAV TABS ── */
-  .tabs {
-    background: var(--bg-card);
-    border-bottom: 1px solid var(--border);
-    display: flex;
-    gap: 0;
-    overflow-x: auto;
-    scrollbar-width: none;
-    padding: 0 8px;
-  }
-  .tabs::-webkit-scrollbar { display: none; }
-  .tab {
-    padding: 10px 14px;
-    font-family: 'Rajdhani', sans-serif;
-    font-size: 13px;
-    font-weight: 600;
-    color: var(--text-secondary);
-    white-space: nowrap;
-    border-bottom: 2px solid transparent;
-    cursor: pointer;
-    transition: all .2s;
-  }
-  .tab.active { color: var(--binance-yellow); border-bottom-color: var(--binance-yellow); }
-  .tab:hover { color: var(--text-primary); }
-
-  /* ── MAIN LAYOUT ── */
-  main { padding: 12px; display: flex; flex-direction: column; gap: 12px; }
-
-  /* ── TOP ROW ── */
-  .top-row { display: flex; gap: 12px; }
-
-  /* ── FEAR & GREED ── */
-  .fear-greed {
-    background: var(--bg-card);
-    border: 1px solid var(--border);
-    border-radius: 10px;
-    padding: 14px;
-    min-width: 160px;
-    flex: 0 0 160px;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    gap: 8px;
-  }
-  .fg-title {
-    font-family: 'Rajdhani', sans-serif;
-    font-size: 11px;
-    font-weight: 700;
-    color: var(--text-secondary);
-    letter-spacing: 1.5px;
-    text-transform: uppercase;
-    display: flex;
-    align-items: center;
-    gap: 5px;
-  }
-  .fg-title .dot { width: 7px; height: 7px; border-radius: 50%; background: var(--binance-green); box-shadow: 0 0 6px var(--binance-green); }
-  .fg-gauge {
-    position: relative;
-    width: 120px;
-    height: 70px;
-  }
-  .fg-gauge svg { width: 120px; height: 70px; }
-  .fg-value {
-    font-family: 'Rajdhani', sans-serif;
-    font-size: 32px;
-    font-weight: 700;
-    color: var(--greed-green);
-    line-height: 1;
-  }
-  .fg-label {
-    font-family: 'Rajdhani', sans-serif;
-    font-size: 14px;
-    font-weight: 700;
-    color: var(--greed-green);
-    text-transform: uppercase;
-    letter-spacing: 1px;
-  }
-  .fg-caution {
-    font-size: 10px;
-    color: var(--binance-yellow);
-    text-align: center;
-    line-height: 1.4;
-    background: rgba(240,185,11,0.08);
-    border: 1px solid rgba(240,185,11,0.25);
-    border-radius: 5px;
-    padding: 5px 8px;
-  }
-
-  /* ── SECTION TITLE ── */
-  .section-title {
-    font-family: 'Rajdhani', sans-serif;
-    font-size: 13px;
-    font-weight: 700;
-    color: var(--binance-yellow);
-    letter-spacing: 1.5px;
-    text-transform: uppercase;
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    padding: 4px 0 8px;
-    border-bottom: 1px solid var(--border);
-    margin-bottom: 4px;
-  }
-  .section-title::before { content: ''; display: block; width: 3px; height: 16px; background: var(--binance-yellow); border-radius: 2px; }
-
-  /* ── CRYPTO GRID ── */
-  .crypto-grid {
-    display: grid;
-    grid-template-columns: repeat(3, 1fr);
-    gap: 8px;
-    flex: 1;
-  }
-  .crypto-card {
-    background: var(--bg-card);
-    border: 1px solid var(--border);
-    border-radius: 8px;
-    padding: 10px;
-    cursor: pointer;
-    transition: all .2s;
-    position: relative;
-    overflow: hidden;
-  }
-  .crypto-card::after {
-    content: '';
-    position: absolute;
-    top: 0; left: 0; right: 0;
-    height: 2px;
-    background: var(--border);
-    transition: all .2s;
-  }
-  .crypto-card:hover { border-color: var(--binance-yellow); transform: translateY(-1px); }
-  .crypto-card:hover::after { background: var(--binance-yellow); }
-  .cc-symbol {
-    font-family: 'Rajdhani', sans-serif;
-    font-size: 14px;
-    font-weight: 700;
-    margin-bottom: 1px;
-  }
-  .cc-name { font-size: 9px; color: var(--text-dim); margin-bottom: 6px; text-transform: uppercase; letter-spacing: .5px; }
-  .cc-price {
-    font-family: 'Rajdhani', sans-serif;
-    font-size: 16px;
-    font-weight: 700;
-    color: var(--text-primary);
-    margin-bottom: 4px;
-    letter-spacing: .5px;
-  }
-  .cc-change {
-    font-family: 'Rajdhani', sans-serif;
-    font-size: 13px;
-    font-weight: 600;
-    display: flex;
-    align-items: center;
-    gap: 3px;
-    margin-bottom: 3px;
-  }
-  .up { color: var(--binance-green); }
-  .dn { color: var(--binance-red); }
-  .cc-inr { font-size: 9px; color: var(--text-dim); }
-
-  /* Color accents per coin */
-  .card-btc .cc-symbol { color: #f7931a; }
-  .card-eth .cc-symbol { color: #627eea; }
-  .card-usdt .cc-symbol { color: #26a17b; }
-  .card-bnb .cc-symbol { color: var(--binance-yellow); }
-  .card-xrp .cc-symbol { color: #346aa9; }
-  .card-usdc .cc-symbol { color: #2775ca; }
-  .card-sol .cc-symbol { color: #9945ff; }
-  .card-trx .cc-symbol { color: #ff060a; }
-  .card-doge .cc-symbol { color: #c2a633; }
-  .card-hype .cc-symbol { color: #00d4ff; }
-  .card-usds .cc-symbol { color: #3282b8; }
-  .card-figr .cc-symbol { color: #e44d7b; }
-
-  /* ── COMMODITIES ── */
-  .comm-section { background: var(--bg-card); border: 1px solid var(--border); border-radius: 10px; padding: 14px; }
-  .comm-grid {
-    display: grid;
-    grid-template-columns: repeat(2, 1fr);
-    gap: 8px;
-  }
-  .comm-card {
-    background: var(--bg-card2);
-    border: 1px solid var(--border);
-    border-radius: 7px;
-    padding: 10px 12px;
-    display: flex;
-    flex-direction: column;
-    gap: 2px;
-    transition: border-color .2s;
-  }
-  .comm-card:hover { border-color: var(--binance-yellow); }
-  .comm-symbol {
-    font-family: 'Rajdhani', sans-serif;
-    font-size: 13px;
-    font-weight: 700;
-    color: var(--binance-yellow);
-    letter-spacing: .5px;
-  }
-  .comm-name { font-size: 9px; color: var(--text-dim); margin-bottom: 4px; }
-  .comm-price {
-    font-family: 'Rajdhani', sans-serif;
-    font-size: 18px;
-    font-weight: 700;
-    color: var(--text-primary);
-    letter-spacing: .5px;
-  }
-  .comm-change {
-    font-family: 'Rajdhani', sans-serif;
-    font-size: 13px;
-    font-weight: 600;
-    display: flex;
-    align-items: center;
-    gap: 3px;
-  }
-
-  /* ── FOREX ── */
-  .forex-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
-  .forex-card {
-    background: var(--bg-card2);
-    border: 1px solid var(--border);
-    border-radius: 7px;
-    padding: 10px 12px;
-    transition: border-color .2s;
-  }
-  .forex-card:hover { border-color: var(--accent-blue); }
-  .forex-pair {
-    font-family: 'Rajdhani', sans-serif;
-    font-size: 13px;
-    font-weight: 700;
-    color: var(--accent-blue);
-  }
-  .forex-type { font-size: 9px; color: var(--text-dim); margin-bottom: 4px; }
-  .forex-rate {
-    font-family: 'Rajdhani', sans-serif;
-    font-size: 18px;
-    font-weight: 700;
-    color: var(--text-primary);
-  }
-  .forex-change {
-    font-family: 'Rajdhani', sans-serif;
-    font-size: 13px;
-    font-weight: 600;
-    display: flex;
-    align-items: center;
-    gap: 3px;
-  }
-
-  .triangle-up::before { content: '▲ '; }
-  .triangle-dn::before { content: '▼ '; }
-
-  /* ── FOOTER ── */
-  footer {
-    text-align: center;
-    padding: 14px;
-    font-size: 10px;
-    color: var(--text-dim);
-    border-top: 1px solid var(--border);
-    letter-spacing: .5px;
-  }
-  footer span { color: var(--binance-yellow); }
-
-  /* CoinGecko badge */
-  .api-badge {
-    display: inline-flex;
-    align-items: center;
-    gap: 4px;
-    background: rgba(240,185,11,0.1);
-    border: 1px solid rgba(240,185,11,0.3);
-    border-radius: 4px;
-    padding: 2px 8px;
-    font-size: 10px;
-    color: var(--binance-yellow);
-    font-weight: 600;
-    letter-spacing: .5px;
-  }
+:root{--bg:#0d0d0d;--bg2:#141414;--bg3:#1c1c1c;--bg4:#222;--border:#252525;--orange:#ff6b00;--orange2:#ff8c00;--odim:rgba(255,107,0,0.1);--oglow:rgba(255,107,0,0.22);--text:#f0f0f0;--text2:#888;--text3:#444;--green:#00d68f;--red:#ff4d6a;--font:"Space Grotesk",sans-serif;--mono:"JetBrains Mono",monospace;}
+*{margin:0;padding:0;box-sizing:border-box;}
+html,body{background:var(--bg);color:var(--text);font-family:var(--font);min-height:100%;}
+body::before{content:"";position:fixed;inset:0;background-image:linear-gradient(rgba(37,37,37,.4) 1px,transparent 1px),linear-gradient(90deg,rgba(37,37,37,.4) 1px,transparent 1px);background-size:36px 36px;pointer-events:none;z-index:0;}
+.orb{position:fixed;border-radius:50%;pointer-events:none;z-index:0;}
+.orb1{width:600px;height:600px;top:-200px;left:-100px;background:radial-gradient(circle,rgba(255,107,0,.15),transparent 65%);}
+.orb2{width:500px;height:500px;bottom:-200px;right:-100px;background:radial-gradient(circle,rgba(255,140,0,.1),transparent 65%);}
+.topbar{position:sticky;top:0;z-index:200;backdrop-filter:blur(18px);background:rgba(13,13,13,.9);border-bottom:1px solid var(--border);height:60px;display:flex;align-items:center;padding:0 20px;gap:20px;}
+.logo{display:flex;align-items:center;gap:9px;}
+.logo-mark{width:34px;height:34px;border-radius:9px;background:linear-gradient(135deg,var(--orange),var(--orange2));display:flex;align-items:center;justify-content:center;font-weight:800;font-size:14px;color:#000;}
+.logo-text{font-size:19px;font-weight:800;color:var(--orange);}
+.logo-dex{font-size:9px;font-weight:700;background:var(--odim);border:1px solid rgba(255,107,0,.3);color:var(--orange);padding:2px 6px;border-radius:20px;}
+.nav{display:flex;gap:2px;margin-left:10px;}
+.nav-a{padding:6px 13px;border-radius:8px;cursor:pointer;font-size:13px;font-weight:500;color:var(--text2);}
+.nav-a.active{color:var(--orange);background:var(--odim);}
+.topbar-r{margin-left:auto;display:flex;align-items:center;gap:10px;}
+.net-pill{display:flex;align-items:center;gap:6px;padding:6px 11px;border-radius:8px;background:var(--bg3);border:1px solid var(--border);cursor:pointer;font-size:12px;color:var(--text2);}
+.ndot{width:7px;height:7px;border-radius:50%;background:#00d68f;}
+.cbtn{padding:8px 16px;border-radius:9px;background:linear-gradient(135deg,var(--orange),var(--orange2));border:none;color:#000;font-weight:700;font-size:12px;cursor:pointer;font-family:var(--font);}
+.cbtn.on{background:var(--bg3);color:var(--orange);border:1px solid var(--orange);}
+.ticker{height:30px;background:var(--bg2);border-bottom:1px solid var(--border);overflow:hidden;display:flex;align-items:center;}
+.ticker-inner{display:flex;animation:tick 50s linear infinite;white-space:nowrap;}
+@keyframes tick{0%{transform:translateX(0)}100%{transform:translateX(-50%)}}
+.ti{display:flex;align-items:center;gap:7px;padding:0 18px;border-right:1px solid var(--border);font-size:11px;font-family:var(--mono);}
+.up{color:var(--green);}.dn{color:var(--red);}
+.page{position:relative;z-index:1;display:flex;gap:18px;padding:20px;max-width:1400px;margin:0 auto;}
+.ccol{flex:1;min-width:0;display:flex;flex-direction:column;gap:16px;}
+.rcol{width:280px;flex-shrink:0;display:flex;flex-direction:column;gap:14px;}
+.card{background:var(--bg2);border:1px solid var(--border);border-radius:18px;padding:20px;position:relative;overflow:hidden;}
+.card::before{content:"";position:absolute;top:0;left:0;right:0;height:1px;background:linear-gradient(90deg,transparent,var(--orange),transparent);}
+.sw-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:16px;}
+.sw-title{font-size:16px;font-weight:800;}
+.sw-tools{display:flex;gap:6px;}
+.ibtn{width:32px;height:32px;border-radius:8px;background:var(--bg3);border:1px solid var(--border);display:flex;align-items:center;justify-content:center;cursor:pointer;font-size:14px;}
+.tok-inp{background:var(--bg3);border:1px solid var(--border);border-radius:12px;padding:14px;margin-bottom:6px;transition:.2s;}
+.tok-inp:focus-within{border-color:var(--orange);box-shadow:0 0 0 2px var(--odim);}
+.ti-top{display:flex;justify-content:space-between;margin-bottom:9px;font-size:11px;}
+.ti-lbl{color:var(--text2);}
+.ti-bal{color:var(--text3);font-family:var(--mono);cursor:pointer;}
+.ti-bal:hover{color:var(--orange);}
+.ti-main{display:flex;align-items:center;gap:10px;}
+.tok-sel{display:flex;align-items:center;gap:7px;background:var(--bg4);border:1px solid #333;border-radius:9px;padding:7px 10px;cursor:pointer;min-width:120px;}
+.tok-sel:hover{border-color:var(--orange);background:var(--odim);}
+.ticon{width:24px;height:24px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:800;}
+.tsym{font-size:13px;font-weight:700;}
+.tnet-label{font-size:8px;color:var(--text3);}
+.amt-inp{flex:1;background:transparent;border:none;outline:none;font-size:22px;font-weight:700;font-family:var(--mono);color:var(--text);text-align:right;width:0;}
+.amt-inp::placeholder{color:var(--text3);}
+.usdv{text-align:right;font-size:10px;color:var(--text3);font-family:var(--mono);margin-top:3px;}
+.flip-btn{display:flex;justify-content:center;margin:3px 0;}
+.flip-b{width:40px;height:40px;border-radius:11px;background:var(--bg3);border:2px solid var(--border);display:flex;align-items:center;justify-content:center;cursor:pointer;font-size:18px;color:var(--orange);transition:.3s;}
+.flip-b:hover{border-color:var(--orange);transform:rotate(180deg);}
+.sw-info{background:var(--bg3);border-radius:10px;padding:12px;margin:12px 0;font-size:11px;display:flex;flex-direction:column;gap:7px;display:none;}
+.si-r{display:flex;justify-content:space-between;}
+.si-l{color:var(--text2);}
+.si-v{font-family:var(--mono);}
+.si-v.og{color:var(--orange);}.si-v.gn{color:var(--green);}
+.pct-row{display:flex;gap:5px;margin-bottom:10px;}
+.pct-b{flex:1;padding:4px;border:1px solid var(--border);border-radius:6px;background:transparent;color:var(--text2);font-size:10px;cursor:pointer;}
+.pct-b:hover{border-color:var(--orange);color:var(--orange);}
+.sw-btn{width:100%;padding:14px;border-radius:12px;background:linear-gradient(135deg,var(--orange),var(--orange2));border:none;color:#000;font-size:15px;font-weight:800;cursor:pointer;font-family:var(--font);box-shadow:0 4px 20px var(--oglow);}
+.sw-btn:hover:not(:disabled){transform:translateY(-2px);}
+.sw-btn:disabled{opacity:.4;cursor:not-allowed;}
+.rcard{background:var(--bg2);border:1px solid var(--border);border-radius:15px;overflow:hidden;}
+.rc-head{padding:12px 14px;font-size:11px;font-weight:700;color:var(--text2);text-transform:uppercase;letter-spacing:.7px;border-bottom:1px solid var(--border);}
+.pool-row{display:flex;align-items:center;gap:8px;padding:9px 14px;border-bottom:1px solid rgba(37,37,37,.6);font-size:11px;cursor:pointer;}
+.pool-row:hover{background:var(--bg3);}
+.pool-icons{display:flex;}
+.pi{width:20px;height:20px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:9px;font-weight:800;border:2px solid var(--bg2);}
+.pi:last-child{margin-left:-8px;}
+.pool-name{font-weight:600;flex:1;}
+.pool-apy{color:var(--green);font-family:var(--mono);font-size:11px;}
+.pool-tvl{color:var(--text3);font-family:var(--mono);font-size:10px;}
+.add-liq{width:calc(100% - 28px);margin:10px 14px;padding:9px;border-radius:9px;background:var(--odim);border:1px solid rgba(255,107,0,.25);color:var(--orange);font-weight:700;font-size:12px;cursor:pointer;font-family:var(--font);}
+.sr{display:flex;align-items:center;gap:6px;padding:8px 14px;border-bottom:1px solid rgba(37,37,37,.5);font-size:10px;font-family:var(--mono);}
+.sr-from{color:var(--text2);}.sr-arr{color:var(--orange);}.sr-to{color:var(--text);}.sr-t{margin-left:auto;color:var(--text3);}
+.modal-ov{position:fixed;inset:0;background:rgba(0,0,0,.75);backdrop-filter:blur(8px);z-index:500;display:none;align-items:center;justify-content:center;}
+.modal-ov.open{display:flex;}
+.modal{background:var(--bg2);border:1px solid #333;border-radius:18px;width:400px;max-height:580px;display:flex;flex-direction:column;overflow:hidden;}
+.modal-h{padding:18px;border-bottom:1px solid var(--border);display:flex;justify-content:space-between;align-items:center;}
+.modal-title{font-size:15px;font-weight:700;}
+.modal-x{width:30px;height:30px;border-radius:7px;background:var(--bg3);border:1px solid var(--border);cursor:pointer;display:flex;align-items:center;justify-content:center;color:var(--text2);}
+.modal-srch{padding:10px 18px;border-bottom:1px solid var(--border);}
+.modal-srch input{width:100%;padding:9px 12px;background:var(--bg3);border:1px solid var(--border);border-radius:9px;color:var(--text);font-size:12px;font-family:var(--font);outline:none;}
+.modal-srch input:focus{border-color:var(--orange);}
+.modal-nets{display:flex;gap:4px;padding:8px 18px;border-bottom:1px solid var(--border);flex-wrap:wrap;}
+.mn-tab{padding:3px 9px;border-radius:6px;border:1px solid var(--border);background:transparent;color:var(--text2);font-size:10px;cursor:pointer;font-family:var(--font);}
+.mn-tab.active{background:var(--odim);color:var(--orange);border-color:rgba(255,107,0,.35);}
+.modal-list{overflow-y:auto;flex:1;}
+.modal-list::-webkit-scrollbar{width:4px;}
+.modal-list::-webkit-scrollbar-thumb{background:#333;border-radius:2px;}
+.mtok{display:flex;align-items:center;gap:11px;padding:10px 18px;cursor:pointer;}
+.mtok:hover{background:var(--bg3);}
+.mtok .ticon{width:36px;height:36px;font-size:15px;}
+.mtok-info{flex:1;}
+.mtok-sym{font-size:13px;font-weight:700;}
+.mtok-name{font-size:10px;color:var(--text2);}
+.mtok-net{display:inline-block;font-size:8px;padding:1px 5px;border-radius:4px;margin-top:2px;font-weight:600;}
+.mtok-right{text-align:right;}
+.mtok-price{font-size:11px;font-family:var(--mono);}
+.mtok-chg{font-size:10px;font-family:var(--mono);}
+.toast{position:fixed;bottom:24px;right:24px;z-index:9999;padding:12px 18px;border-radius:11px;font-size:12px;font-weight:600;transform:translateY(70px);opacity:0;transition:.3s;pointer-events:none;border:1px solid;}
+.toast.show{transform:translateY(0);opacity:1;}
+.toast.ok{background:rgba(0,214,143,.12);border-color:var(--green);color:var(--green);}
+.toast.err{background:rgba(255,77,106,.12);border-color:var(--red);color:var(--red);}
+.toast.info{background:var(--odim);border-color:var(--orange);color:var(--orange);}
+canvas{display:block;}
+@media(max-width:700px){.rcol{display:none;}.nav{display:none;}}
 </style>
 </head>
 <body>
-
-<!-- TICKER -->
-<div class="ticker-wrap">
-  <div class="ticker">
-    <span><b>BTC</b> $73,575 <i class="up">▲0.64%</i></span>
-    <span><b>ETH</b> $2,015 <i class="up">▲0.93%</i></span>
-    <span><b>BNB</b> $672.28 <i class="up">▲5.90%</i></span>
-    <span><b>SOL</b> $82.21 <i class="up">▲1.42%</i></span>
-    <span><b>XRP</b> $1.34 <i class="up">▲2.75%</i></span>
-    <span><b>DOGE</b> $0.1006 <i class="up">▲2.38%</i></span>
-    <span><b>XAU/USD</b> $3,285 <i class="up">▲0.62%</i></span>
-    <span><b>EUR/USD</b> 1.084 <i class="up">▲0.18%</i></span>
-    <!-- duplicate for seamless loop -->
-    <span><b>BTC</b> $73,575 <i class="up">▲0.64%</i></span>
-    <span><b>ETH</b> $2,015 <i class="up">▲0.93%</i></span>
-    <span><b>BNB</b> $672.28 <i class="up">▲5.90%</i></span>
-    <span><b>SOL</b> $82.21 <i class="up">▲1.42%</i></span>
-    <span><b>XRP</b> $1.34 <i class="up">▲2.75%</i></span>
-    <span><b>DOGE</b> $0.1006 <i class="up">▲2.38%</i></span>
+<div class="orb orb1"></div>
+<div class="orb orb2"></div>
+<div class="topbar">
+  <div class="logo">
+    <div class="logo-mark">CV</div>
+    <span class="logo-text">CryptoVerse</span>
+    <span class="logo-dex">DEX</span>
+  </div>
+  <div class="nav">
+    <div class="nav-a active">Swap</div>
+    <div class="nav-a">Liquidity</div>
+    <div class="nav-a">Farm</div>
+    <div class="nav-a">Bridge</div>
+    <div class="nav-a">Analytics</div>
+  </div>
+  <div class="topbar-r">
+    <div class="net-pill" onclick="cycleNet()"><div class="ndot" id="ndot"></div><span id="nname">Ethereum</span> ▾</div>
+    <button class="cbtn" id="cbtn" onclick="connectWallet()">Connect Wallet</button>
   </div>
 </div>
-
-<!-- HEADER -->
-<header>
-  <div class="logo">Crypto<span>Verse</span></div>
-  <div style="display:flex;gap:8px;align-items:center">
-    <div class="api-badge">CoinGecko API</div>
-    <div class="live-badge">● LIVE</div>
+<div class="ticker"><div class="ticker-inner" id="tInner"></div></div>
+<div class="page">
+<div class="ccol">
+  <div class="card">
+    <div style="display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:14px;">
+      <div>
+        <div style="font-size:17px;font-weight:800;" id="cpName">ETH / USDT</div>
+        <div style="font-size:28px;font-weight:800;font-family:var(--mono);" class="up" id="cpPrice">$3,521.80</div>
+        <div style="font-size:12px;" class="up" id="cpChg">▲ +1.87%</div>
+      </div>
+      <div style="display:flex;gap:3px;">
+        <button class="mn-tab active" onclick="setTF(this)">1H</button>
+        <button class="mn-tab" onclick="setTF(this)">4H</button>
+        <button class="mn-tab" onclick="setTF(this)">1D</button>
+        <button class="mn-tab" onclick="setTF(this)">1W</button>
+      </div>
+    </div>
+    <canvas id="chart"></canvas>
   </div>
-</header>
-
-<!-- TABS -->
-<div class="tabs">
-  <div class="tab active">🏠 Overview</div>
-  <div class="tab">🏆 Top 50</div>
-  <div class="tab">🚀 Gainers</div>
-  <div class="tab">💱 Forex/Gold</div>
-  <div class="tab">📊 TA Tools</div>
-  <div class="tab">💼 Portfolio</div>
-  <div class="tab">🧮 Calculator</div>
-  <div class="tab">₿ BTC Explorer</div>
-  <div class="tab">🪂 Airdrops</div>
-  <div class="tab">🌐 DeFi</div>
+  <div class="card">
+    <div class="sw-head"><span class="sw-title">⚡ Swap</span>
+      <div class="sw-tools"><div class="ibtn" onclick="doRefresh()">🔄</div></div>
+    </div>
+    <div class="tok-inp" id="fromBox">
+      <div class="ti-top"><span class="ti-lbl">From</span><span class="ti-bal" onclick="setMax()">Bal: <span id="fromBal">2.4512</span> <span id="fromBS">ETH</span> · MAX</span></div>
+      <div class="ti-main">
+        <div class="tok-sel" onclick="openModal('from')">
+          <div class="ticon" id="fIcon" style="background:#627EEA;color:#fff;">Ξ</div>
+          <div><div class="tsym" id="fSym">ETH</div><div class="tnet-label" id="fNet">Ethereum</div></div>
+          <span style="color:var(--text3);margin-left:auto;">▾</span>
+        </div>
+        <input class="amt-inp" id="fAmt" type="number" placeholder="0.0" oninput="calcSwap()"/>
+      </div>
+      <div class="usdv" id="fUSD">≈ $0.00</div>
+    </div>
+    <div class="flip-btn"><div class="flip-b" onclick="flipToks()">⇅</div></div>
+    <div class="tok-inp" style="margin-top:6px;">
+      <div class="ti-top"><span class="ti-lbl">To (est.)</span><span class="ti-bal">Bal: <span id="toBal">4820.00</span> <span id="toBS">USDT</span></span></div>
+      <div class="ti-main">
+        <div class="tok-sel" onclick="openModal('to')">
+          <div class="ticon" id="tIcon" style="background:#26A17B;color:#fff;">T</div>
+          <div><div class="tsym" id="tSym">USDT</div><div class="tnet-label" id="tNet">Ethereum</div></div>
+          <span style="color:var(--text3);margin-left:auto;">▾</span>
+        </div>
+        <input class="amt-inp" id="tAmt" type="number" placeholder="0.0" readonly/>
+      </div>
+      <div class="usdv" id="tUSD">≈ $0.00</div>
+    </div>
+    <div id="swInfo" class="sw-info">
+      <div class="si-r"><span class="si-l">Rate</span><span class="si-v" id="siRate">-</span></div>
+      <div class="si-r"><span class="si-l">Price Impact</span><span class="si-v gn" id="siImp">&lt;0.01%</span></div>
+      <div class="si-r"><span class="si-l">Fee (0.25%)</span><span class="si-v og" id="siFee">-</span></div>
+      <div class="si-r"><span class="si-l">Min Received</span><span class="si-v" id="siMin">-</span></div>
+      <div class="si-r"><span class="si-l">Route</span><span class="si-v og" id="siRoute">-</span></div>
+    </div>
+    <div class="pct-row">
+      <button class="pct-b" onclick="setPct(25)">25%</button>
+      <button class="pct-b" onclick="setPct(50)">50%</button>
+      <button class="pct-b" onclick="setPct(75)">75%</button>
+      <button class="pct-b" onclick="setPct(100)">100%</button>
+    </div>
+    <button class="sw-btn" id="swBtn" onclick="doSwap()">Connect Wallet to Swap</button>
+  </div>
 </div>
-
-<main>
-
-  <!-- TOP ROW: Fear & Greed + Live Prices -->
-  <div class="top-row">
-
-    <!-- FEAR & GREED -->
-    <div class="fear-greed">
-      <div class="fg-title"><span class="dot"></span> Fear &amp; Greed</div>
-      <div class="fg-gauge">
-        <svg viewBox="0 0 120 70">
-          <!-- background arc -->
-          <path d="M10,65 A55,55 0 0,1 110,65" fill="none" stroke="#2b3139" stroke-width="14" stroke-linecap="round"/>
-          <!-- red zone -->
-          <path d="M10,65 A55,55 0 0,1 32,22" fill="none" stroke="#cf304a" stroke-width="14" stroke-linecap="round" opacity=".7"/>
-          <!-- orange zone -->
-          <path d="M32,22 A55,55 0 0,1 60,10" fill="none" stroke="#f0b90b" stroke-width="14" stroke-linecap="round" opacity=".7"/>
-          <!-- green zone -->
-          <path d="M60,10 A55,55 0 0,1 110,65" fill="none" stroke="#03a66d" stroke-width="14" stroke-linecap="round" opacity=".7"/>
-          <!-- needle at ~75 (greed) -->
-          <line x1="60" y1="65" x2="98" y2="25" stroke="#eaecef" stroke-width="2.5" stroke-linecap="round"/>
-          <circle cx="60" cy="65" r="5" fill="#eaecef"/>
-          <!-- labels -->
-          <text x="6" y="72" fill="#848e9c" font-size="7" font-family="IBM Plex Mono">Fear</text>
-          <text x="88" y="72" fill="#848e9c" font-size="7" font-family="IBM Plex Mono">Greed</text>
-        </svg>
-      </div>
-      <div class="fg-value">75</div>
-      <div class="fg-label">GREED</div>
-      <div class="fg-caution">⚠ Market is in Greed territory. Caution advised.</div>
-    </div>
-
-    <!-- LIVE CRYPTO PRICES -->
-    <div style="flex:1;display:flex;flex-direction:column;gap:8px;">
-      <div class="section-title">🔥 Live Crypto Prices</div>
-      <div class="crypto-grid">
-
-        <div class="crypto-card card-btc">
-          <div class="cc-symbol">BTC</div>
-          <div class="cc-name">Bitcoin</div>
-          <div class="cc-price" id="price-btc">$73,575</div>
-          <div class="cc-change up" id="chg-btc">▲ 0.64%</div>
-          <div class="cc-inr" id="inr-btc">₹61,44,984</div>
-        </div>
-
-        <div class="crypto-card card-eth">
-          <div class="cc-symbol">ETH</div>
-          <div class="cc-name">Ethereum</div>
-          <div class="cc-price" id="price-eth">$2,015</div>
-          <div class="cc-change up" id="chg-eth">▲ 0.93%</div>
-          <div class="cc-inr" id="inr-eth">₹1,68,294</div>
-        </div>
-
-        <div class="crypto-card card-usdt">
-          <div class="cc-symbol">USDT</div>
-          <div class="cc-name">Tether</div>
-          <div class="cc-price">$0.9985</div>
-          <div class="cc-change up triangle-up">0.00%</div>
-          <div class="cc-inr">₹83</div>
-        </div>
-
-        <div class="crypto-card card-bnb">
-          <div class="cc-symbol">BNB</div>
-          <div class="cc-name">BNB</div>
-          <div class="cc-price">$672.28</div>
-          <div class="cc-change up triangle-up">5.90%</div>
-          <div class="cc-inr">₹56,149</div>
-        </div>
-
-        <div class="crypto-card card-xrp">
-          <div class="cc-symbol">XRP</div>
-          <div class="cc-name">XRP</div>
-          <div class="cc-price">$1.34</div>
-          <div class="cc-change up triangle-up">2.75%</div>
-          <div class="cc-inr">₹112</div>
-        </div>
-
-        <div class="crypto-card card-usdc">
-          <div class="cc-symbol">USDC</div>
-          <div class="cc-name">USD Coin</div>
-          <div class="cc-price">$0.9995</div>
-          <div class="cc-change up triangle-up">0.00%</div>
-          <div class="cc-inr">₹83</div>
-        </div>
-
-        <div class="crypto-card card-sol">
-          <div class="cc-symbol">SOL</div>
-          <div class="cc-name">Solana</div>
-          <div class="cc-price">$82.21</div>
-          <div class="cc-change up triangle-up">1.42%</div>
-          <div class="cc-inr">₹6,866</div>
-        </div>
-
-        <div class="crypto-card" style="">
-          <div class="cc-symbol" style="color:#e74c3c">TRX</div>
-          <div class="cc-name">TRON</div>
-          <div class="cc-price">$0.3438</div>
-          <div class="cc-change dn triangle-dn">0.41%</div>
-          <div class="cc-inr">₹29</div>
-        </div>
-
-        <div class="crypto-card card-figr">
-          <div class="cc-symbol">FIGR</div>
-          <div class="cc-name">Figure Heloc</div>
-          <div class="cc-price">$1.03</div>
-          <div class="cc-change dn triangle-dn">0.09%</div>
-          <div class="cc-inr">₹86</div>
-        </div>
-
-        <div class="crypto-card card-doge">
-          <div class="cc-symbol">DOGE</div>
-          <div class="cc-name">Dogecoin</div>
-          <div class="cc-price">$0.1006</div>
-          <div class="cc-change up triangle-up">2.38%</div>
-          <div class="cc-inr">₹8</div>
-        </div>
-
-        <div class="crypto-card card-hype">
-          <div class="cc-symbol">HYPE</div>
-          <div class="cc-name">Hyperliquid</div>
-          <div class="cc-price">$67.60</div>
-          <div class="cc-change up triangle-up">9.08%</div>
-          <div class="cc-inr">₹5,646</div>
-        </div>
-
-        <div class="crypto-card card-usds">
-          <div class="cc-symbol">USDS</div>
-          <div class="cc-name">USDS</div>
-          <div class="cc-price">$0.9994</div>
-          <div class="cc-change dn triangle-dn">0.00%</div>
-          <div class="cc-inr">₹83</div>
-        </div>
-
-      </div>
-    </div>
+<div class="rcol">
+  <div class="rcard">
+    <div class="rc-head">💧 Top Pools</div>
+    <div id="poolList"></div>
+    <button class="add-liq" onclick="toast('Coming soon!','info')">+ Add Liquidity</button>
   </div>
-
-  <!-- COMMODITIES -->
-  <div class="comm-section">
-    <div class="section-title">🪙 Commodities, Forex &amp; Indices</div>
-
-    <div style="margin-bottom:10px;">
-      <div style="font-family:'Rajdhani',sans-serif;font-size:12px;color:var(--text-secondary);letter-spacing:1px;text-transform:uppercase;margin-bottom:8px;">Commodities</div>
-      <div class="comm-grid">
-        <div class="comm-card">
-          <div class="comm-symbol">XAU/USD</div>
-          <div class="comm-name">Gold · $/oz</div>
-          <div class="comm-price" id="price-xau">3,285.40</div>
-          <div class="comm-change up triangle-up">0.62%</div>
-        </div>
-        <div class="comm-card">
-          <div class="comm-symbol">XAG/USD</div>
-          <div class="comm-name">Silver · $/oz</div>
-          <div class="comm-price" id="price-xag">32.85</div>
-          <div class="comm-change up triangle-up">1.10%</div>
-        </div>
-        <div class="comm-card">
-          <div class="comm-symbol">WTI</div>
-          <div class="comm-name">Crude Oil · $/bbl</div>
-          <div class="comm-price" id="price-wti">87.36</div>
-          <div class="comm-change dn triangle-dn">0.80%</div>
-        </div>
-        <div class="comm-card">
-          <div class="comm-symbol">BRENT</div>
-          <div class="comm-name">Brent Oil · $/bbl</div>
-          <div class="comm-price" id="price-brent">91.12</div>
-          <div class="comm-change dn triangle-dn">0.60%</div>
-        </div>
-        <div class="comm-card">
-          <div class="comm-symbol">COPPER</div>
-          <div class="comm-name">Copper · $/lb</div>
-          <div class="comm-price" id="price-copper">6.39</div>
-          <div class="comm-change up triangle-up">0.40%</div>
-        </div>
-        <div class="comm-card">
-          <div class="comm-symbol">NAT GAS</div>
-          <div class="comm-name">Nat. Gas · $/MMBtu</div>
-          <div class="comm-price" id="price-natgas">3.29</div>
-          <div class="comm-change dn triangle-dn">1.20%</div>
-        </div>
-      </div>
-    </div>
-
-    <div>
-      <div style="font-family:'Rajdhani',sans-serif;font-size:12px;color:var(--text-secondary);letter-spacing:1px;text-transform:uppercase;margin-bottom:8px;">Forex &amp; Indices</div>
-      <div class="forex-grid">
-        <div class="forex-card">
-          <div class="forex-pair">EUR/USD</div>
-          <div class="forex-type">Euro · Rate</div>
-          <div class="forex-rate" id="rate-eurusd">1.1658</div>
-          <div class="forex-change up triangle-up">0.18%</div>
-        </div>
-        <div class="forex-card">
-          <div class="forex-pair">GBP/USD</div>
-          <div class="forex-type">Pound · Rate</div>
-          <div class="forex-rate" id="rate-gbpusd">1.3448</div>
-          <div class="forex-change up triangle-up">0.22%</div>
-        </div>
-        <div class="forex-card">
-          <div class="forex-pair">USD/JPY</div>
-          <div class="forex-type">Yen · Rate</div>
-          <div class="forex-rate" id="rate-usdjpy">159.25</div>
-          <div class="forex-change dn triangle-dn">0.12%</div>
-        </div>
-        <div class="forex-card">
-          <div class="forex-pair">USD/INR</div>
-          <div class="forex-type">Rupee · ₹/$</div>
-          <div class="forex-rate" id="rate-usdinr">95.2</div>
-          <div class="forex-change up triangle-up">0.08%</div>
-        </div>
-        <div class="forex-card">
-          <div class="forex-pair">USD/CHF</div>
-          <div class="forex-type">Swiss Fr. · Rate</div>
-          <div class="forex-rate" id="rate-usdchf">0.8920</div>
-          <div class="forex-change dn triangle-dn">0.05%</div>
-        </div>
-        <div class="forex-card">
-          <div class="forex-pair">AUD/USD</div>
-          <div class="forex-type">Aussie · Rate</div>
-          <div class="forex-rate" id="rate-audusd">0.6510</div>
-          <div class="forex-change up triangle-up">0.15%</div>
-        </div>
-      </div>
-    </div>
+  <div class="rcard">
+    <div class="rc-head">🔄 Recent Swaps</div>
+    <div id="recentList"></div>
   </div>
-
-</main>
-
-<footer>
-  <span id="last-updated" style="display:block;margin-bottom:4px;color:var(--text-dim);font-size:9px;">Loading live prices...</span>Powered by <span>CryptoVerse</span> · Data via CoinGecko API &amp; Live Rates · May 2026
-</footer>
-
-
+</div>
+</div>
+<div class="modal-ov" id="tokModal">
+  <div class="modal">
+    <div class="modal-h"><span class="modal-title">Select Token</span><div class="modal-x" onclick="closeTokModal()">✕</div></div>
+    <div class="modal-srch"><input type="text" id="tokSrch" placeholder="Search token..." oninput="filterToks()"/></div>
+    <div class="modal-nets" id="modalNets"></div>
+    <div class="modal-list" id="modalList"></div>
+  </div>
+</div>
+<div class="toast" id="toastEl"></div>
 <script>
-// ── LIVE PRICE FETCHER ──────────────────────────────────────────────
-const USD_INR = 83.52;
-
-function setVal(id, val) {
-  const el = document.getElementById(id);
-  if (el) el.textContent = val;
-}
-function setClass(id, cls) {
-  const el = document.getElementById(id);
-  if (el) { el.classList.remove('up','dn'); el.classList.add(cls); }
-}
-function fmt(n, dec=2) { return Number(n).toLocaleString('en-US',{minimumFractionDigits:dec,maximumFractionDigits:dec}); }
-function pctClass(v) { return parseFloat(v) >= 0 ? 'up' : 'dn'; }
-function pctArrow(v) { return parseFloat(v) >= 0 ? '▲ ' : '▼ '; }
-
-// ── 1. METALS (gold, silver) via metals.live ──
-async function fetchMetals() {
-  try {
-    const r = await fetch('https://api.metals.live/v1/spot/gold,silver');
-    const d = await r.json();
-    d.forEach(item => {
-      if (item.gold) {
-        setVal('price-xau', fmt(item.gold));
-      }
-      if (item.silver) {
-        setVal('price-xag', fmt(item.silver));
-      }
-    });
-  } catch(e) { console.warn('Metals API error', e); }
-}
-
-// ── 2. FOREX via frankfurter.app ──
-async function fetchForex() {
-  try {
-    const r = await fetch('https://api.frankfurter.app/latest?from=USD&to=EUR,GBP,JPY,INR,CHF,AUD');
-    const d = await r.json();
-    const rates = d.rates;
-    if (rates.EUR) setVal('rate-eurusd', fmt(1/rates.EUR, 4));
-    if (rates.GBP) setVal('rate-gbpusd', fmt(1/rates.GBP, 4));
-    if (rates.JPY) setVal('rate-usdjpy', fmt(rates.JPY, 2));
-    if (rates.INR) { setVal('rate-usdinr', fmt(rates.INR, 2)); }
-    if (rates.CHF) setVal('rate-usdchf', fmt(rates.CHF, 4));
-    if (rates.AUD) setVal('rate-audusd', fmt(1/rates.AUD, 4));
-  } catch(e) { console.warn('Forex API error', e); }
-}
-
-// ── 3. OIL via Yahoo Finance proxy ──
-async function fetchOil() {
-  try {
-    // WTI
-    const wti = await fetch('https://query1.finance.yahoo.com/v8/finance/chart/CL%3DF?interval=1d&range=2d');
-    const wd = await wti.json();
-    const wtiPrice = wd?.chart?.result?.[0]?.meta?.regularMarketPrice;
-    if (wtiPrice) setVal('price-wti', fmt(wtiPrice));
-
-    // Brent
-    const brent = await fetch('https://query1.finance.yahoo.com/v8/finance/chart/BZ%3DF?interval=1d&range=2d');
-    const bd = await brent.json();
-    const brentPrice = bd?.chart?.result?.[0]?.meta?.regularMarketPrice;
-    if (brentPrice) setVal('price-brent', fmt(brentPrice));
-
-    // Natural Gas
-    const ng = await fetch('https://query1.finance.yahoo.com/v8/finance/chart/NG%3DF?interval=1d&range=2d');
-    const nd = await ng.json();
-    const ngPrice = nd?.chart?.result?.[0]?.meta?.regularMarketPrice;
-    if (ngPrice) setVal('price-natgas', fmt(ngPrice));
-
-    // Copper
-    const cu = await fetch('https://query1.finance.yahoo.com/v8/finance/chart/HG%3DF?interval=1d&range=2d');
-    const cd = await cu.json();
-    const cuPrice = cd?.chart?.result?.[0]?.meta?.regularMarketPrice;
-    if (cuPrice) setVal('price-copper', fmt(cuPrice));
-  } catch(e) { console.warn('Oil API error', e); }
-}
-
-// ── 4. CRYPTO via CoinGecko ──
-async function fetchCrypto() {
-  try {
-    const ids = 'bitcoin,ethereum,tether,binancecoin,ripple,usd-coin,solana,tron,dogecoin,hyperliquid,dollar';
-    const r = await fetch(`https://api.coingecko.com/api/v3/simple/price?ids=${ids}&vs_currencies=usd,inr&include_24hr_change=true`);
-    const d = await r.json();
-    const map = {
-      'bitcoin':      ['btc'],
-      'ethereum':     ['eth'],
-      'tether':       ['usdt'],
-      'binancecoin':  ['bnb'],
-      'ripple':       ['xrp'],
-      'usd-coin':     ['usdc'],
-      'solana':       ['sol'],
-      'tron':         ['trx'],
-      'dogecoin':     ['doge'],
-      'hyperliquid':  ['hype'],
-    };
-    Object.entries(map).forEach(([id, [sym]]) => {
-      const coin = d[id];
-      if (!coin) return;
-      const price = coin.usd;
-      const inr   = coin.inr;
-      const chg   = coin.usd_24h_change;
-      // format price
-      let priceStr = price >= 1000 ? '$'+fmt(price,0) : price >= 1 ? '$'+fmt(price,2) : '$'+fmt(price,5);
-      setVal(`price-${sym}`, priceStr);
-      if (inr) setVal(`inr-${sym}`, '₹'+fmt(inr,0));
-      if (chg !== undefined) {
-        const cls = pctClass(chg);
-        const el = document.getElementById(`chg-${sym}`);
-        if (el) {
-          el.className = `cc-change ${cls}`;
-          el.textContent = pctArrow(chg) + Math.abs(chg).toFixed(2) + '%';
-        }
-      }
-    });
-  } catch(e) { console.warn('CoinGecko error', e); }
-}
-
-// ── REFRESH BUTTON ──
-function addRefreshBtn() {
-  const btn = document.createElement('button');
-  btn.id = 'refresh-btn';
-  btn.innerHTML = '⟳ Refresh';
-  btn.style.cssText = `
-    position:fixed;bottom:20px;right:20px;
-    background:#f0b90b;color:#000;
-    font-family:'Rajdhani',sans-serif;font-weight:700;font-size:14px;
-    border:none;border-radius:6px;padding:8px 16px;cursor:pointer;
-    box-shadow:0 4px 12px rgba(240,185,11,0.4);z-index:999;
-    transition:opacity .2s;
-  `;
-  btn.onclick = () => { btn.textContent='Loading...'; loadAll().then(()=>{btn.innerHTML='⟳ Refresh';}); };
-  document.body.appendChild(btn);
-}
-
-async function loadAll() {
-  await Promise.allSettled([fetchMetals(), fetchForex(), fetchOil(), fetchCrypto()]);
-  // update timestamp
-  const ts = document.getElementById('last-updated');
-  if (ts) ts.textContent = 'Last updated: ' + new Date().toLocaleTimeString();
-}
-
-document.addEventListener('DOMContentLoaded', () => {
-  addRefreshBtn();
-  loadAll();
-  // auto refresh every 60 seconds
-  setInterval(loadAll, 60000);
-});
+const TOKENS=[
+{sym:"ETH",name:"Ethereum",net:"Ethereum",netCol:"#627EEA",icon:"Ξ",bg:"#627EEA",fg:"#fff",price:3521.80,chg:1.87,bal:2.4512},
+{sym:"WETH",name:"Wrapped Ether",net:"Ethereum",netCol:"#627EEA",icon:"Ξ",bg:"#4A6FA5",fg:"#fff",price:3521.80,chg:1.87,bal:0},
+{sym:"USDT",name:"Tether USD",net:"Ethereum",netCol:"#627EEA",icon:"T",bg:"#26A17B",fg:"#fff",price:1.0001,chg:0.01,bal:4820},
+{sym:"USDC",name:"USD Coin",net:"Ethereum",netCol:"#627EEA",icon:"C",bg:"#2775CA",fg:"#fff",price:1.0,chg:0.0,bal:1200},
+{sym:"DAI",name:"Dai",net:"Ethereum",netCol:"#627EEA",icon:"◈",bg:"#F5AC37",fg:"#000",price:1.0002,chg:0.01,bal:800},
+{sym:"WBTC",name:"Wrapped Bitcoin",net:"Ethereum",netCol:"#627EEA",icon:"₿",bg:"#F7931A",fg:"#fff",price:67234.5,chg:2.34,bal:0.0821},
+{sym:"UNI",name:"Uniswap",net:"Ethereum",netCol:"#627EEA",icon:"🦄",bg:"#FF007A",fg:"#fff",price:9.87,chg:1.22,bal:320},
+{sym:"LINK",name:"Chainlink",net:"Ethereum",netCol:"#627EEA",icon:"⬡",bg:"#375BD2",fg:"#fff",price:14.23,chg:2.88,bal:180},
+{sym:"AAVE",name:"Aave",net:"Ethereum",netCol:"#627EEA",icon:"Aa",bg:"#B6509E",fg:"#fff",price:98.40,chg:-0.88,bal:8.5},
+{sym:"PEPE",name:"Pepe",net:"Ethereum",netCol:"#627EEA",icon:"🐸",bg:"#4CAF50",fg:"#fff",price:0.0000142,chg:8.4,bal:50000000},
+{sym:"SHIB",name:"Shiba Inu",net:"Ethereum",netCol:"#627EEA",icon:"🐕",bg:"#FFA409",fg:"#fff",price:0.0000089,chg:5.7,bal:100000000},
+{sym:"BNB",name:"BNB",net:"BSC",netCol:"#F3BA2F",icon:"B",bg:"#F3BA2F",fg:"#000",price:612.40,chg:-0.54,bal:3.214},
+{sym:"CAKE",name:"PancakeSwap",net:"BSC",netCol:"#F3BA2F",icon:"🥞",bg:"#1FC7D4",fg:"#fff",price:2.84,chg:3.21,bal:120},
+{sym:"BUSD",name:"Binance USD",net:"BSC",netCol:"#F3BA2F",icon:"B",bg:"#F0B90B",fg:"#000",price:1.0,chg:0.0,bal:2000},
+{sym:"ARB",name:"Arbitrum",net:"Arbitrum",netCol:"#2D374B",icon:"A",bg:"#2D374B",fg:"#28A0F0",price:1.24,chg:2.1,bal:800},
+{sym:"GMX",name:"GMX",net:"Arbitrum",netCol:"#2D374B",icon:"G",bg:"#03D1CF",fg:"#000",price:28.40,chg:4.8,bal:12},
+{sym:"RDNT",name:"Radiant",net:"Arbitrum",netCol:"#2D374B",icon:"R",bg:"#00CFFD",fg:"#000",price:0.068,chg:5.1,bal:4000},
+{sym:"MATIC",name:"Polygon",net:"Polygon",netCol:"#8247E5",icon:"⬡",bg:"#8247E5",fg:"#fff",price:0.8934,chg:1.55,bal:2400},
+{sym:"QUICK",name:"QuickSwap",net:"Polygon",netCol:"#8247E5",icon:"Q",bg:"#448AFF",fg:"#fff",price:0.062,chg:2.3,bal:1000},
+{sym:"AVAX",name:"Avalanche",net:"Avalanche",netCol:"#E84142",icon:"A",bg:"#E84142",fg:"#fff",price:38.72,chg:3.21,bal:45},
+{sym:"JOE",name:"Trader Joe",net:"Avalanche",netCol:"#E84142",icon:"🍺",bg:"#5856D6",fg:"#fff",price:0.42,chg:4.1,bal:500},
+{sym:"OP",name:"Optimism",net:"Optimism",netCol:"#FF0420",icon:"O",bg:"#FF0420",fg:"#fff",price:2.84,chg:1.9,bal:200},
+{sym:"VELO",name:"Velodrome",net:"Optimism",netCol:"#FF0420",icon:"V",bg:"#2563EB",fg:"#fff",price:0.062,chg:2.8,bal:3000},
+{sym:"AERO",name:"Aerodrome",net:"Base",netCol:"#0052FF",icon:"✈",bg:"#0066CC",fg:"#fff",price:1.84,chg:8.2,bal:400},
+{sym:"BRETT",name:"Brett",net:"Base",netCol:"#0052FF",icon:"🧢",bg:"#3B82F6",fg:"#fff",price:0.094,chg:15.4,bal:2000},
+{sym:"DEGEN",name:"Degen",net:"Base",netCol:"#0052FF",icon:"🎩",bg:"#A855F7",fg:"#fff",price:0.0084,chg:7.8,bal:50000},
+{sym:"MON",name:"Monad",net:"Monad",netCol:"#836EF9",icon:"M",bg:"#836EF9",fg:"#fff",price:2.84,chg:18.4,bal:500},
+{sym:"KURU",name:"Kuru Finance",net:"Monad",netCol:"#836EF9",icon:"K",bg:"#9B8AFB",fg:"#fff",price:0.084,chg:35.2,bal:2000},
+{sym:"SHMON",name:"Shmon",net:"Monad",netCol:"#836EF9",icon:"👻",bg:"#7C3AED",fg:"#fff",price:0.0042,chg:48.2,bal:100000},
+{sym:"CHOG",name:"Chog",net:"Monad",netCol:"#836EF9",icon:"🐸",bg:"#10B981",fg:"#fff",price:0.0018,chg:62.4,bal:0},
+{sym:"ZK",name:"zkSync",net:"zkSync",netCol:"#1755F4",icon:"Z",bg:"#1755F4",fg:"#fff",price:0.148,chg:3.8,bal:2000},
+{sym:"SOL",name:"Solana",net:"Solana",netCol:"#9945FF",icon:"◎",bg:"#9945FF",fg:"#fff",price:185.30,chg:4.12,bal:12.88},
+{sym:"RAY",name:"Raydium",net:"Solana",netCol:"#9945FF",icon:"R",bg:"#C851FF",fg:"#fff",price:4.82,chg:8.4,bal:80},
+{sym:"BONK",name:"Bonk",net:"Solana",netCol:"#9945FF",icon:"🐕",bg:"#FF9900",fg:"#000",price:0.0000248,chg:12.4,bal:50000000},
+{sym:"WIF",name:"dogwifhat",net:"Solana",netCol:"#9945FF",icon:"🎩",bg:"#9945FF",fg:"#fff",price:2.84,chg:8.8,bal:200},
+{sym:"JUP",name:"Jupiter",net:"Solana",netCol:"#9945FF",icon:"J",bg:"#C2A633",fg:"#000",price:0.84,chg:3.4,bal:500},
+{sym:"TON",name:"Toncoin",net:"TON",netCol:"#0098EA",icon:"💎",bg:"#0098EA",fg:"#fff",price:5.84,chg:2.4,bal:100},
+{sym:"SUI",name:"Sui",net:"Sui",netCol:"#4DA2FF",icon:"S",bg:"#4DA2FF",fg:"#fff",price:1.84,chg:6.8,bal:300},
+{sym:"NEAR",name:"NEAR Protocol",net:"NEAR",netCol:"#00EC97",icon:"N",bg:"#00EC97",fg:"#000",price:4.82,chg:3.4,bal:100},
+{sym:"BLAST",name:"Blast",net:"Blast",netCol:"#FCFC03",icon:"💥",bg:"#FCFC03",fg:"#000",price:0.018,chg:4.8,bal:5000},
+{sym:"CVX",name:"CryptoVerse",net:"Multi",netCol:"#ff6b00",icon:"CV",bg:"#ff6b00",fg:"#000",price:4.28,chg:8.40,bal:10000},
+];
+const NETWORKS=[...new Set(TOKENS.map(t=>t.net))];
+let fTok=TOKENS[0],tTok=TOKENS[2],walletOn=false,slip=0.5,modalFor="from",swapHist=[],netIdx=0;
+const NETS=["Ethereum","BSC","Arbitrum","Polygon","Avalanche","Optimism","Base","Monad","zkSync","Solana","TON","Sui","NEAR","Blast"];
+function init(){renderModalNets();renderTicker();renderPools();renderRecent();updateSwapUI();drawChart();setInterval(simPrices,950);}
+function simPrices(){TOKENS.forEach(t=>{if(t.price>0.5)t.price=Math.max(t.price*(1+(Math.random()-.498)*.003),0.0001);else t.price=Math.max(t.price*(1+(Math.random()-.498)*.005),0.000000001);t.chg+=(Math.random()-.5)*.07;});renderTicker();updateSwapUI();drawChart();calcSwap();}
+function renderTicker(){const shown=TOKENS.filter((_,i)=>i%2===0);const html=shown.map(t=>{const d=t.chg>=0;const p=t.price<0.001?t.price.toExponential(2):t.price<1?t.price.toFixed(4):t.price.toFixed(2);return`<div class="ti"><span style="font-weight:600;">${t.sym}</span><span class="${d?"up":"dn"}">$${p}</span><span class="${d?"up":"dn"}">${d?"+":""}${t.chg.toFixed(2)}%</span></div>`;}).join("");const el=document.getElementById("tInner");el.innerHTML=html+html;}
+function updateSwapUI(){document.getElementById("fIcon").style.background=fTok.bg;document.getElementById("fIcon").style.color=fTok.fg;document.getElementById("fIcon").textContent=fTok.icon;document.getElementById("fSym").textContent=fTok.sym;document.getElementById("fNet").textContent=fTok.net;document.getElementById("fromBal").textContent=fTok.bal.toFixed(4);document.getElementById("fromBS").textContent=fTok.sym;document.getElementById("tIcon").style.background=tTok.bg;document.getElementById("tIcon").style.color=tTok.fg;document.getElementById("tIcon").textContent=tTok.icon;document.getElementById("tSym").textContent=tTok.sym;document.getElementById("tNet").textContent=tTok.net;document.getElementById("toBal").textContent=tTok.bal.toFixed(4);document.getElementById("toBS").textContent=tTok.sym;document.getElementById("cpName").textContent=fTok.sym+" / "+tTok.sym;const d=fTok.chg>=0;document.getElementById("cpPrice").textContent="$"+fTok.price.toFixed(2);document.getElementById("cpPrice").className=d?"up":"dn";document.getElementById("cpChg").textContent=(d?"▲ +":"▼ ")+fTok.chg.toFixed(2)+"% (24h)";document.getElementById("cpChg").className=d?"up":"dn";const btn=document.getElementById("swBtn");if(!walletOn){btn.textContent="Connect Wallet to Swap";btn.disabled=false;return;}const a=parseFloat(document.getElementById("fAmt").value)||0;if(a<=0){btn.textContent="Enter Amount";btn.disabled=true;}else if(a>fTok.bal){btn.textContent="Insufficient "+fTok.sym;btn.disabled=true;}else{btn.textContent="Swap "+fTok.sym+" → "+tTok.sym;btn.disabled=false;}}
+function calcSwap(){const a=parseFloat(document.getElementById("fAmt").value)||0;if(a<=0){document.getElementById("tAmt").value="";document.getElementById("fUSD").textContent="≈ $0.00";document.getElementById("tUSD").textContent="≈ $0.00";document.getElementById("swInfo").style.display="none";updateSwapUI();return;}const rate=fTok.price/tTok.price;const fee=a*.0025;const out=(a-fee)*rate;const imp=Math.min(a*fTok.price/80000000*100,15);const min=out*(1-slip/100);document.getElementById("tAmt").value=out.toFixed(tTok.price>10?4:2);document.getElementById("fUSD").textContent="≈ $"+(a*fTok.price).toLocaleString("en-US",{maximumFractionDigits:2});document.getElementById("tUSD").textContent="≈ $"+(out*tTok.price).toLocaleString("en-US",{maximumFractionDigits:2});document.getElementById("siRate").textContent="1 "+fTok.sym+" = "+rate.toFixed(4)+" "+tTok.sym;document.getElementById("siImp").textContent=(imp<0.01?"<0.01":imp.toFixed(2))+"%";document.getElementById("siFee").textContent=fee.toFixed(6)+" "+fTok.sym;document.getElementById("siMin").textContent=min.toFixed(4)+" "+tTok.sym;document.getElementById("siRoute").textContent=fTok.sym+" → "+tTok.sym;document.getElementById("swInfo").style.display="flex";updateSwapUI();}
+function setMax(){document.getElementById("fAmt").value=fTok.bal.toFixed(6);calcSwap();}
+function setPct(p){document.getElementById("fAmt").value=(fTok.bal*p/100).toFixed(6);calcSwap();}
+function flipToks(){[fTok,tTok]=[tTok,fTok];document.getElementById("fAmt").value="";document.getElementById("tAmt").value="";document.getElementById("swInfo").style.display="none";updateSwapUI();}
+function doSwap(){if(!walletOn){connectWallet();return;}const a=parseFloat(document.getElementById("fAmt").value)||0;if(a<=0){toast("Enter an amount","err");return;}if(a>fTok.bal){toast("Insufficient "+fTok.sym,"err");return;}const out=parseFloat(document.getElementById("tAmt").value)||0;fTok.bal-=a;tTok.bal+=out;swapHist.unshift({from:a.toFixed(4)+" "+fTok.sym,to:out.toFixed(4)+" "+tTok.sym,time:new Date().toLocaleTimeString()});if(swapHist.length>10)swapHist.pop();toast("✅ Swapped "+a.toFixed(4)+" "+fTok.sym+" → "+out.toFixed(4)+" "+tTok.sym,"ok");document.getElementById("fAmt").value="";document.getElementById("tAmt").value="";document.getElementById("swInfo").style.display="none";renderRecent();updateSwapUI();}
+function connectWallet(){walletOn=!walletOn;const b=document.getElementById("cbtn");if(walletOn){b.textContent="0x7f3...4a2e";b.classList.add("on");toast("🦊 Wallet Connected!","ok");}else{b.textContent="Connect Wallet";b.classList.remove("on");toast("Disconnected","info");}updateSwapUI();}
+function cycleNet(){netIdx=(netIdx+1)%NETS.length;document.getElementById("nname").textContent=NETS[netIdx];toast("Switched to "+NETS[netIdx],"info");}
+function openModal(side){modalFor=side;document.getElementById("tokModal").classList.add("open");document.getElementById("tokSrch").value="";filterToks();}
+function closeTokModal(){document.getElementById("tokModal").classList.remove("open");}
+function renderModalNets(){const nets=["All",...NETWORKS];document.getElementById("modalNets").innerHTML=nets.map(n=>`<button class="mn-tab ${n==="All"?"active":""}" onclick="setModalNet('${n}',this)">${n}</button>`).join("");}
+let modalNet="All";
+function setModalNet(n,el){modalNet=n;document.querySelectorAll(".mn-tab").forEach(b=>b.classList.remove("active"));el.classList.add("active");filterToks();}
+function filterToks(){const q=document.getElementById("tokSrch").value.toLowerCase();let list=TOKENS.filter(t=>(modalNet==="All"||t.net===modalNet)&&(t.sym.toLowerCase().includes(q)||t.name.toLowerCase().includes(q)));document.getElementById("modalList").innerHTML=list.map(t=>{const d=t.chg>=0;const p=t.price<0.001?t.price.toExponential(2):t.price<1?t.price.toFixed(4):t.price.toFixed(2);return`<div class="mtok" onclick="selectTok('${t.sym}','${t.net}')"><div class="ticon" style="background:${t.bg};color:${t.fg};width:36px;height:36px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:800;">${t.icon}</div><div class="mtok-info"><div class="mtok-sym">${t.sym}</div><div class="mtok-name">${t.name}</div><span class="mtok-net" style="background:${t.netCol}22;color:${t.netCol};">${t.net}</span></div><div class="mtok-right"><div class="mtok-price">$${p}</div><div class="mtok-chg ${d?"up":"dn"}">${d?"+":""}${t.chg.toFixed(2)}%</div></div></div>`;}).join("");}
+function selectTok(sym,net){const t=TOKENS.find(x=>x.sym===sym&&x.net===net);if(!t)return;if(modalFor==="from"){if(t.sym===tTok.sym&&t.net===tTok.net)[fTok,tTok]=[tTok,t];else fTok=t;}else{if(t.sym===fTok.sym&&t.net===fTok.net)[fTok,tTok]=[t,fTok];else tTok=t;}closeTokModal();document.getElementById("fAmt").value="";document.getElementById("tAmt").value="";document.getElementById("swInfo").style.display="none";updateSwapUI();drawChart();}
+const POOLS=[{a:"ETH",b:"USDT",apy:12.4,tvl:"$842M",ba:"#627EEA",bb:"#26A17B",ia:"Ξ",ib:"T"},{a:"BNB",b:"USDT",apy:8.7,tvl:"$1.2B",ba:"#F3BA2F",bb:"#26A17B",ia:"B",ib:"T"},{a:"SOL",b:"USDC",apy:24.1,tvl:"$210M",ba:"#9945FF",bb:"#2775CA",ia:"◎",ib:"C"},{a:"MON",b:"USDT",apy:148,tvl:"$28M",ba:"#836EF9",bb:"#26A17B",ia:"M",ib:"T"},{a:"CVX",b:"ETH",apy:184,tvl:"$14M",ba:"#ff6b00",bb:"#627EEA",ia:"CV",ib:"Ξ"}];
+function renderPools(){document.getElementById("poolList").innerHTML=POOLS.map(p=>`<div class="pool-row"><div class="pool-icons"><div class="pi" style="background:${p.ba};color:#fff;">${p.ia}</div><div class="pi" style="background:${p.bb};color:#fff;">${p.ib}</div></div><span class="pool-name">${p.a}/${p.b}</span><div style="text-align:right;"><div class="pool-apy">${p.apy}%</div><div class="pool-tvl">${p.tvl}</div></div></div>`).join("");}
+function renderRecent(){const dummy=[{from:"0.5 ETH",to:"1,760 USDT",time:"just now"},{from:"200 CAKE",to:"0.92 BNB",time:"1m ago"},{from:"5 SOL",to:"926 USDT",time:"2m ago"},{from:"10K MON",to:"28,400 USDT",time:"3m ago"},{from:"100 ARB",to:"124 USDT",time:"4m ago"}];const list=swapHist.length?swapHist:dummy;document.getElementById("recentList").innerHTML=list.slice(0,8).map(s=>`<div class="sr"><span class="sr-from">${s.from}</span><span class="sr-arr">→</span><span class="sr-to">${s.to}</span><span class="sr-t">${s.time}</span></div>`).join("");}
+function drawChart(){const c=document.getElementById("chart");const par=c.parentElement;c.width=par.clientWidth-40;c.height=160;const ctx=c.getContext("2d");ctx.clearRect(0,0,c.width,c.height);const pts=90;const base=fTok.price;let p=base*.94;const prices=[];for(let i=0;i<pts;i++){p*=(1+(Math.random()-.498)*.004);prices.push(Math.max(p,base*.1));}const mn=Math.min(...prices),mx=Math.max(...prices);const W=c.width,H=c.height,pad=8;const grad=ctx.createLinearGradient(0,0,0,H);grad.addColorStop(0,"rgba(255,107,0,.28)");grad.addColorStop(1,"rgba(255,107,0,0)");ctx.beginPath();prices.forEach((pr,i)=>{const x=pad+(i/(pts-1))*(W-2*pad);const y=H-pad-((pr-mn)/(mx-mn||1))*(H-2*pad);i===0?ctx.moveTo(x,y):ctx.lineTo(x,y);});ctx.lineTo(W-pad,H-pad);ctx.lineTo(pad,H-pad);ctx.closePath();ctx.fillStyle=grad;ctx.fill();ctx.beginPath();prices.forEach((pr,i)=>{const x=pad+(i/(pts-1))*(W-2*pad);const y=H-pad-((pr-mn)/(mx-mn||1))*(H-2*pad);i===0?ctx.moveTo(x,y):ctx.lineTo(x,y);});ctx.strokeStyle="#ff6b00";ctx.lineWidth=2;ctx.shadowBlur=10;ctx.shadowColor="#ff6b00";ctx.stroke();ctx.shadowBlur=0;}
+function setTF(el){document.querySelectorAll(".mn-tab").forEach(b=>b.classList.remove("active"));el.classList.add("active");drawChart();}
+function doRefresh(){calcSwap();toast("Refreshed ✓","ok");}
+function toast(msg,type="ok"){const el=document.getElementById("toastEl");el.textContent=msg;el.className="toast "+type;setTimeout(()=>el.classList.add("show"),10);setTimeout(()=>el.classList.remove("show"),3500);}
+window.addEventListener("resize",drawChart);
+init();
 </script>
-
 </body>
 </html>
