@@ -297,5 +297,73 @@ function toast(msg,type="ok"){const el=document.getElementById("toastEl");el.tex
 window.addEventListener("resize",drawChart);
 init();
 </script>
+
+<script>
+// Real prices from CoinGecko
+const LIVE_PRICES = {
+  "ETH": 1594.43,
+  "WETH": 1594.43,
+  "BTC": 61621,
+  "WBTC": 61621,
+  "USDT": 0.999532,
+  "USDC": 0.999784,
+  "BNB": 580.07,
+  "SOL": 63.9,
+  "XRP": 1.12,
+  "DOGE": 0.083543,
+  "SHIB": 4.65e-06,
+  "PEPE": 2.73e-06,
+  "AVAX": 6.77,
+  "LINK": 7.58,
+  "UNI": 2.53,
+  "MATIC": 0,
+  "ARB": 0.08205,
+  "OP": 0.09491,
+  "AAVE": 62.34,
+  "GRT": 0.02000086,
+};
+const LIVE_CHG = {
+  "ETH": 1.89,
+  "BTC": 1.43,
+  "BNB": 1.33,
+  "SOL": 1.22,
+  "XRP": 2.86,
+  "DOGE": 3.35,
+  "SHIB": 2.99,
+  "PEPE": 2.88,
+  "AVAX": 2.91,
+  "LINK": 3.85,
+  "UNI": 4.57,
+  "MATIC": 0,
+  "ARB": 3.62,
+  "OP": -1.36,
+};
+
+// Update TOKENS with real prices
+TOKENS.forEach(t => {
+  if(LIVE_PRICES[t.sym]) t.price = LIVE_PRICES[t.sym];
+  if(LIVE_CHG[t.sym] !== undefined) t.chg = LIVE_CHG[t.sym];
+});
+
+// Auto refresh every 60 seconds
+setInterval(() => {
+  fetch("https://api.coingecko.com/api/v3/simple/price?ids=ethereum,bitcoin,tether,usd-coin,binancecoin,solana,ripple,dogecoin,shiba-inu,pepe,avalanche-2,chainlink,uniswap,matic-network,arbitrum,optimism&vs_currencies=usd&include_24hr_change=true")
+    .then(r => r.json())
+    .then(d => {
+      const map = {ETH:"ethereum",BTC:"bitcoin",USDT:"tether",USDC:"usd-coin",BNB:"binancecoin",SOL:"solana",XRP:"ripple",DOGE:"dogecoin",SHIB:"shiba-inu",PEPE:"pepe",AVAX:"avalanche-2",LINK:"chainlink",UNI:"uniswap",MATIC:"matic-network",ARB:"arbitrum",OP:"optimism"};
+      TOKENS.forEach(t => {
+        if(map[t.sym] && d[map[t.sym]]) {
+          t.price = d[map[t.sym]].usd;
+          t.chg = d[map[t.sym]].usd_24h_change || t.chg;
+        }
+      });
+      updateSwapUI();
+      calcSwap();
+      console.log("✅ Prices updated!");
+    }).catch(e => console.log("Price update failed:", e));
+}, 60000);
+
+console.log("✅ Live prices loaded!");
+</script>
 </body>
 </html>
